@@ -261,24 +261,59 @@ def run(engine, url, artifacts):
                 expect(page.get_by_role('heading',name='Final character flashcards')).to_be_visible()
                 assert page.evaluate("document.documentElement.dataset.theme") == app_palette['mode']
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                motion = page.evaluate("""matchMedia('(prefers-reduced-motion:no-preference)').matches
+                                          && !document.documentElement.classList.contains('quiet-study')""")
+                def check_motion(selector, name):
+                    expect(page.locator(selector)).to_have_css('animation-name', name if motion else 'none')
+                check_motion('.prep-sheet', 'prep-deal')
                 for ch in ['我','明','天']:
                     expect(page.locator('#face h2')).to_have_text(ch)
                     expect(page.locator('.reading')).to_be_visible()
                     page.keyboard.press('ArrowRight')
                 expect(page.locator('#face h2')).to_have_text('我')
                 expect(page.locator('.reading')).to_have_count(0)
+                glyph = page.locator('#face h2').element_handle()
                 page.keyboard.press('h')
                 expect(page.locator('.hint-reading')).to_have_text('wǒ')
+                check_motion('.hint-reading', 'prep-unfold')
                 page.keyboard.press('Space')
+                assert glyph.evaluate("n => n === document.querySelector('#face h2')")
+                check_motion('.card-answer', 'prep-unfold')
                 page.keyboard.press('1')
+                check_motion('.prep-sheet', 'prep-requeue')
+                expect(page.locator('#guide-note')).to_contain_text('我 will come back.')
+                expect(page.locator('.ink-seal')).to_have_count(0)
                 page.reload()
                 expect(page.locator('#face h2')).to_have_text('明')
                 page.keyboard.press('Space')
                 page.keyboard.press('3')
                 expect(page.locator('#face h2')).to_have_text('也')
+                expect(page.locator('.ink-seal')).to_have_text('明')
+                check_motion('.just-recalled', 'prep-stamp')
                 page.goto(url+'final/grammar.html')
                 expect(page.get_by_role('heading',name='Final character flashcards')).to_be_visible()
                 expect(page.locator('#face h2')).to_have_text('也')
+                expect(page.locator('.ink-seal')).to_have_text('明')
+                expect(page.locator('.just-recalled')).to_have_count(0)
+                # Exercise the last stamp, replay and the app's own motion setting.
+                page.evaluate("""quiet => {
+                    const prefs = JSON.parse(localStorage.getItem('hanzi-reading-room-v2')) || {};
+                    prefs.settings = {...prefs.settings, animations:!quiet};
+                    localStorage.setItem('hanzi-reading-room-v2', JSON.stringify(prefs));
+                    localStorage.setItem(key, JSON.stringify({seen:forms.length,
+                        recalled:forms.slice(0,-1),pending:forms.slice(-1),revealed:true}));
+                }""", width == 390)
+                page.reload()
+                motion = width not in (320,390)
+                check_motion('.prep-sheet', 'prep-deal')
+                page.keyboard.press('3')
+                expect(page.locator('#face h2')).to_have_text('101 characters recalled')
+                expect(page.locator('.ink-seal')).to_have_count(3)
+                check_motion('.completion-seal', 'prep-finish')
+                check_motion('.just-recalled', 'prep-stamp')
+                page.keyboard.press('Space')
+                expect(page.locator('#face h2')).to_have_text('我')
+                expect(page.locator('#recall-seals li')).to_have_count(0)
                 assert not errors, errors
                 assert not missing, missing
                 print(f'PASS {label}: onboarding, answer correction, tiles, pairs, resume, stamp, route, both courses and legacy destinations',flush=True)

@@ -22,9 +22,9 @@ function valid(s){
  return s.pending.length+s.recalled.length===s.seen && all.size===s.seen && forms.slice(0,s.seen).every(c=>all.has(c));
 }
 if(!valid(state))state=fresh();
-function update(){
+function update(action, previousCharacter){
  try{localStorage.setItem(key,JSON.stringify(state))}catch{el('message').textContent='Progress can be saved only while this tab stays open.'}
- render();el('face').focus({preventScroll:true});
+ render(action, previousCharacter);el('face').focus({preventScroll:true});
 }
 function add(parent,tag,text,cls){
  const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;
@@ -32,31 +32,64 @@ function add(parent,tag,text,cls){
 function button(parent,label,command,fn,primary=false){
  const node=add(parent,'button',label,primary?'btn primary':'btn');node.type='button';node.onclick=fn;Prep.bind(node,command);
 }
-function render(){
+function showSeals(stamp){
+ const seals=el('recall-seals');
+ seals.replaceChildren();
+ for(const han of state.recalled.slice(-3)){
+  const slot=add(seals,'li','');
+  add(slot,'span',han,'ink-seal').lang='zh-Hans';
+ }
+ if(!stamp)return;
+ const slot=seals.lastElementChild;
+ const stampBox=slot.getBoundingClientRect();
+ const cardBox=el('face').getBoundingClientRect();
+ const seal=slot.firstElementChild;
+ seal.style.setProperty('--flight-x',Math.round(cardBox.right-cardBox.width*.18-stampBox.left)+'px');
+ seal.style.setProperty('--flight-y',Math.round(cardBox.top-stampBox.top+18)+'px');
+ seal.classList.add('just-recalled');
+}
+function render(action, previousCharacter){
  const face=el('face'),tools=el('study-tools'),actions=el('actions');
- face.replaceChildren();tools.replaceChildren();actions.replaceChildren();
+ tools.replaceChildren();actions.replaceChildren();
  const done=state.recalled.length;
  el('deck').textContent='Final review characters';el('position').textContent=done+' / '+forms.length;
  el('progress').max=forms.length;el('progress').value=done;
  el('coverage').textContent=done+' recalled · '+(state.seen-done)+' in practice · '+(forms.length-state.seen)+' new';
- Prep.transition(face,done===forms.length);
+ // Keep the character and the card in place while its answer opens.
+ let sheet=face.firstElementChild;
+ if(action!=='reveal'){
+  face.replaceChildren();
+  sheet=add(face,'div','','jy-question-card prep-sheet');
+  sheet.classList.add(action==='retry'?'requeued':'dealt');
+ }
+ if(!action||action==='recall'||action==='restart')showSeals(action==='recall');
+ face.classList.toggle('deck-finished',done===forms.length);
  if(done===forms.length){
   el('coach-title').textContent='Deck complete';el('guide-note').textContent='You recalled every character in your list.';
-  add(face,'h2',done+' characters recalled','result');
-  button(actions,'Practice again','advance',()=>{state=fresh();update()},true);return;
+  const seal=add(sheet,'div','✓','completion-seal');
+  seal.setAttribute('aria-hidden','true');
+  add(sheet,'h2',done+' characters recalled','result');
+  button(actions,'Practice again','advance',()=>{state=fresh();update('restart')},true);return;
  }
  const learn=state.seen<forms.length&&state.pending.length<3;
  const i=learn?state.seen:forms.indexOf(state.pending[0]);
  const [han,traditional,reading,meaning]=characters[i];
  el('coach-title').textContent=learn?'Meet the character':'Read from memory';
  el('guide-note').textContent=learn?'Look at its shape, then say the reading and meaning.':'Say its reading and meaning before you reveal.';
- add(face,'h2',han).lang='zh-Hans';
+ if(action==='retry')el('guide-note').textContent=previousCharacter+' will come back. '+el('guide-note').textContent;
+ if(action!=='reveal'){
+  add(sheet,'h2',han,'prep-character').lang='zh-Hans';
+  add(sheet,'div','','card-answer');
+ }
+ const answer=sheet.querySelector('.card-answer');
+ answer.replaceChildren();
  if(learn||state.revealed){
-  add(face,'p',reading,'reading');add(face,'p',meaning,'meaning');
-  if(traditional!==han)add(face,'small','Traditional · '+traditional).lang='zh-Hant';
+  if(action==='reveal')answer.classList.add('just-revealed');
+  add(answer,'p',reading,'reading');add(answer,'p',meaning,'meaning');
+  if(traditional!==han)add(answer,'small','Traditional · '+traditional).lang='zh-Hant';
   const terms=guideTerms.filter(([word])=>word!==han&&word.includes(han));
   if(terms.length){
-   const details=add(face,'details','');add(details,'summary','In your guide');
+   const details=add(answer,'details','');add(details,'summary','In your guide');
    for(const [word,py,en] of terms)add(details,'p',word+' · '+py+' · '+en);
   }
  }
@@ -64,14 +97,14 @@ function render(){
  const context={得:'写得很好',为:'为什么',还:'还是',了:'看了',觉:'觉得',着:'看着'};
  button(tools,context[han]?'Listen in a phrase':'Listen','listen',()=>hear(context[han]||han));
  if(learn){
-  button(actions,'Continue','advance',()=>{state.pending.push(han);state.seen++;state.revealed=false;update()},true);
+  button(actions,'Continue','advance',()=>{state.pending.push(han);state.seen++;state.revealed=false;update('advance')},true);
  }else if(!state.revealed){
-  button(tools,'Pinyin hint','hint',()=>{if(!face.querySelector('.hint-reading'))add(face,'p',reading,'hint-reading')});
-  button(actions,'Reveal answer','advance',()=>{state.revealed=true;update()},true);
+  button(tools,'Pinyin hint','hint',()=>{if(!answer.querySelector('.hint-reading'))add(answer,'p',reading,'hint-reading')});
+  button(actions,'Reveal answer','advance',()=>{state.revealed=true;update('reveal')},true);
  }else{
   const rate=remembered=>{
    state.pending.shift();if(remembered)state.recalled.push(han);else state.pending.push(han);
-   state.revealed=false;update();
+   state.revealed=false;update(remembered?'recall':'retry',han);
   };
   button(actions,'Study again','1',()=>rate(false));button(actions,'I remembered','3',()=>rate(true),true);
  }
