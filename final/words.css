@@ -2,6 +2,8 @@
 #position,#coverage,#browse p{font-size:13px;color:var(--muted)}
 #trainer .jy-coach{margin:12px 0;min-height:0}
 #trainer .jy-coach>div{padding:10px 16px}#guide-note{margin:3px 0 0}
+/* Keep a turning card inside the viewport without adding a scroll container around the sticky dock. */
+main{overflow-x:clip}
 #face{position:relative;isolation:isolate;border-radius:26px;margin-bottom:8px}
 #face::before,#face::after{
  content:"";position:absolute;z-index:-1;inset:4px 6px -4px;border-radius:inherit;
@@ -61,7 +63,7 @@ html.ax #actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(1
  html:not(.quiet-study) .completion-seal::before{animation:prep-ring .6s .16s ease-out backwards}
 }
 @keyframes prep-deal{
- from{opacity:.52;transform:perspective(900px) translate(16px,10px) rotateY(-5deg) rotate(1.6deg)}
+ from{opacity:.52;transform:perspective(900px) translate(min(2vw,16px),10px) rotateY(-5deg) rotate(1.6deg)}
  to{opacity:1;transform:none}
 }
 @keyframes prep-requeue{

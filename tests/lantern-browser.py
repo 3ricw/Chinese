@@ -259,8 +259,9 @@ def run(engine, url, artifacts):
                 app_palette=page.evaluate("({accent:getComputedStyle(document.documentElement).getPropertyValue('--green').trim(),mode:document.documentElement.dataset.theme})")
                 shortcut.click()
                 expect(page.get_by_role('heading',name='Final character flashcards')).to_be_visible()
-                assert page.evaluate("document.documentElement.dataset.theme") == app_palette['mode']
-                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                expect(page.locator('html')).to_have_attribute('data-theme',app_palette['mode'])
+                viewport=page.evaluate("({page:document.documentElement.scrollWidth,screen:innerWidth})")
+                assert viewport['page']<=viewport['screen'], f'Final card exceeds viewport: {viewport}'
                 motion = page.evaluate("""matchMedia('(prefers-reduced-motion:no-preference)').matches
                                           && !document.documentElement.classList.contains('quiet-study')""")
                 def check_motion(selector, name):
