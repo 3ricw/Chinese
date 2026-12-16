@@ -4,8 +4,11 @@
 
 ## Reading room · December 2026
 
-Open **Read** or choose a cover on Home. The 36 illustrated stories span four difficulty levels and nine scenes. **Course texts** opens the existing 76 readings across Chinese 1 and Chinese 2. On phones, **Tools → Open Arcade** opens games.
+Open **Read** or choose a cover on Home. The 81 illustrated stories span four difficulty levels and 18 scenes. **Course texts** opens the existing 76 readings across Chinese 1 and Chinese 2. On phones, **Tools → Open Arcade** opens games.
 
+- Choose **Board the train** on Home to follow a nine-episode mystery. **View route** opens the itinerary and your ticket. Collect one character per episode by answering both questions correctly. You can read episodes in any order.
+- **Listen & match** plays five words from a passage or up to ten from **My words**. Choose the written form, then see the word back in its sentence. Speech uses the device’s Mandarin voice. A meaning hint opens if speech fails. Missed words repeat on retry.
+- Use the line markers above a passage to jump to a sentence. The last line you selected is saved.
 - Search by Chinese, English or pinyin. Bookmark a story, filter unread stories or choose **Surprise me**.
 - Tap a word for pronunciation, a gloss and its original sentence. **Save word** adds it to **My words**. Practice up to ten words at a time and retry misses.
 - **Focus** shows one line at a time. Pinyin and English are independent. **Listen** uses the device’s Mandarin voice. Playback, word lookup and Focus navigation update the saved line.
