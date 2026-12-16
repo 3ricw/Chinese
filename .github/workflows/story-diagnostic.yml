@@ -1,0 +1,30 @@
+name: Browser failure details
+on:
+  push:
+    branches: [qa/lantern-stories-report]
+permissions:
+  checks: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    outputs:
+      detail: ${{ steps.detail.outputs.message }}
+    steps:
+      - id: detail
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/3ricw/Chinese/check-runs/153796556910/annotations > "$RUNNER_TEMP/annotations.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          items=json.loads((Path(os.environ['RUNNER_TEMP'])/'annotations.json').read_text())
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              print('message='+' | '.join(' '.join(x['message'].split())[:900] for x in items if x.get('annotation_level')=='failure'),file=f)
+          PY
+  report:
+    needs: read
+    name: ${{ needs.read.outputs.detail }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "See the job title for the assertion."
