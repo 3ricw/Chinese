@@ -1,0 +1,258 @@
+/* Reading room. Use the user's palette for paper, keep illustrations in full color. */
+html.ax {
+  --ink-serif: Georgia, "Songti SC", "Noto Serif CJK SC", "Times New Roman", serif;
+  --ink-han: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --ink-seal:#bc4026;
+}
+html.ax[data-theme=dark] {--ink-seal:#ff9879}
+html.ax .brand .ax-app-icon,.boot-mark {
+  font-family:var(--ink-han,serif);color:#fff6e2!important;border:1px solid #e55938;
+  background:#b53720!important;box-shadow:inset 0 0 0 2px #b53720,inset 0 0 0 3px #ffe1aeab!important;
+  border-radius:9px 7px 10px 6px;transform:rotate(-4deg)
+}
+html.ax .sidebar .nav>button.ink-nav svg,.ink svg {
+  width:19px;height:19px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;
+  stroke-width:1.8;fill:none;flex:none;vertical-align:middle
+}
+html.ax body[data-view=home]:not(.feed-focus) .topbar,html.ax body[data-view=read] .topbar,
+html.ax body[data-view=reader] .topbar{width:min(100%,1040px)}
+html.ax body:is([data-view=home],[data-view=read],[data-view=reader]) #view {
+  max-width:1040px!important;width:100%;min-width:0;margin-inline:auto
+}
+html.ax #view .rx-home {width:100%;max-width:none;gap:26px;min-width:0}
+html.ax #view .rx-home .rx-greeting {display:flex;justify-content:space-between;align-items:center;min-height:40px;gap:8px}
+html.ax #view .rx-greeting h1,html.ax #view .ink h1,html.ax #view .ink h2 {
+  font:500 clamp(30px,3vw,40px)/1.16 var(--ink-serif);letter-spacing:-.04em;margin:0;overflow-wrap:anywhere;color:var(--ink)
+}
+html.ax #view .rx-greeting .rx-home-progress{color:var(--green);font-size:13px}
+html.ax #view .rx-home-start {border-radius:24px;overflow:hidden}
+html.ax #view .ink-land {
+  position:relative;isolation:isolate;overflow:hidden;width:100%;display:flex;flex-direction:column;
+  align-items:flex-start;justify-content:center;gap:14px;color:#fff9eb;border-radius:inherit;
+  padding:clamp(26px,3vw,44px);min-height:clamp(300px,25vw,362px);
+  background:linear-gradient(90deg,#041d1b80 0%,#06221e5e 38%,transparent 67%),#092520 url("lantern-riverside-cf2b1d705d4f.webp") center 49%/cover no-repeat
+}
+html.ax #view .ink-land .feed-home-copy {display:block;min-width:0;max-width:56%;color:inherit}
+html.ax #view .ink-land .ink-label {
+  display:flex;align-items:center;gap:9px;color:#f8d7a7;letter-spacing:.14em;text-transform:uppercase;
+  font-size:11px;line-height:1.5;font-weight:700
+}
+.ink-label b {display:grid;place-items:center;min-width:24px;height:24px;font:600 16px/1 var(--ink-han);color:#fff1d2;letter-spacing:0;background:#cf4826;border-radius:5px;transform:rotate(-4deg)}
+html.ax #view .ink-land h2 {
+  color:#fff9ea!important;font:500 clamp(33px,3.85vw,54px)/1.06 var(--ink-serif)!important;
+  letter-spacing:-.038em!important;max-width:16ch;text-wrap:balance;margin:14px 0 0!important
+}
+html.ax #view .ink-land .rx-hero-description{display:block;color:#f8f4e5db!important;font:400 15px/1.5 var(--font,sans-serif);max-width:min(42ch,47%);margin:0}
+html.ax #view .ink-land .ax-hero-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;width:auto;margin:8px 0 0}
+html.ax #view .ink-land .ax-hero-actions button{
+  display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:99px!important;
+  font-size:14px!important;line-height:1.25;font-weight:650;padding:12px 18px;margin:0!important;border:1px solid #ffffff59;
+  background:#06201dc4!important;color:#fff9eb!important;box-shadow:none!important
+}
+html.ax #view .ink-land .ax-hero-actions .btn.primary{background:#fff2d6!important;color:#0f3129!important;border-color:transparent}
+.ink-land .ax-hero-actions svg{width:17px;height:17px}
+.ink-fall{inset:0;position:absolute;pointer-events:none;overflow:hidden}
+.ink-fall i{position:absolute;top:-24px;left:88%;width:13px;height:7px;background:#eb612f;border-radius:100% 0;opacity:0}
+.ink-fall i:nth-child(2){left:65%;scale:.74;animation-delay:-5s!important}
+.ink-fall i:nth-child(3){left:98%;scale:1.15;animation-delay:-3s!important}
+@keyframes ink-fall{0%{transform:translate(0,0) rotate(20deg)}16%,78%{opacity:.9}35%{transform:translate(-54px,120px) rotate(140deg)}60%{transform:translate(-38px,210px) rotate(270deg)}100%{opacity:0;transform:translate(-125px,440px) rotate(430deg)}}
+.ink-pet[hidden]{display:none!important}
+html.ax #view .ink-pet .rx-companion-scene{position:static;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:14px;width:100%;min-height:0;margin:0}
+html.ax #view .ink-pet :is(.rx-buddy-stage,.rx-buddy){position:relative;width:86px;height:86px;min-height:0;flex:none;padding:0;background:transparent;border:0}
+.ink-pet .rx-buddy svg{max-height:84px}
+html.ax #view .ink-pet .rx-buddy-note{width:auto}
+html.ax #view .ink-pet .rx-buddy-note[hidden]{display:none}
+html.ax .ln-welcome .ln-art .ln-scene-paint {
+  background:#08241e url("lantern-riverside-cf2b1d705d4f.webp") 72% 50%/cover no-repeat
+}
+html.ax .ln-welcome .ln-art h1{max-width:11ch;text-wrap:balance}
+html.ax .ln-welcome .ln-art:before{background:linear-gradient(90deg,#041f1df0,transparent 85%),linear-gradient(0deg,#051b16a6,transparent 65%)}
+html.ax .ln-welcome .ln-art{min-height:clamp(172px,30vh,260px)}
+.ink,.ink *{box-sizing:border-box}
+.ink{min-width:0;max-width:100%;color:var(--ink);text-align:left}
+.ink button,.ink input{font:inherit;color:inherit}
+.ink button{cursor:pointer;touch-action:manipulation;background:none;border:0;padding:0;min-width:0;box-shadow:none;letter-spacing:normal}
+.ink button:disabled{cursor:default}
+.ink :focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.ink-head,.ink-foot,.ink-controls,.ink-wordrow,.ink-tabs,.ink-find,.ink-filters{display:flex;align-items:center;gap:10px}
+.ink .ink-head{justify-content:space-between;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+html.ax #view .ink h2{font-size:clamp(26px,2.5vw,34px);letter-spacing:-.03em}
+.ink .ink-head>span,.ink .ink-foot>span,.ink .ink-info{font-size:13px;color:var(--muted);line-height:1.6}
+.ink .ink-link,.ink .ink-btn,.ink .ink-action,.ink .ink-find button,.ink .ink-filters button,.ink .ink-tabs button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:99px;
+  font-size:14px;line-height:1.3;font-weight:600;padding:10px 16px;min-height:44px;
+  background:var(--surface);border:1px solid var(--line);color:var(--ink)
+}
+.ink .ink-link,.ink .ink-find button{padding:8px 2px;border:none;background:none;color:var(--green)}
+.ink .ink-action,.ink .ink-tabs button[aria-pressed=true],.ink .ink-filters button[aria-pressed=true] {
+  background:var(--green);border-color:var(--green);color:var(--bg)
+}
+.ink .ink-btn[aria-pressed=true]{background:var(--soft);color:var(--green);border-color:var(--green)}
+.ink .ink-btn:disabled{opacity:.48}
+.ink .ink-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 18px}
+.ink .ink-card{min-width:0;position:relative;isolation:isolate}
+.ink .ink-cover{display:block;width:100%;height:100%;text-align:left;border-radius:18px;overflow:hidden;position:relative}
+.ink-art{display:block;position:relative;aspect-ratio:16/9;border-radius:17px;overflow:hidden;background:#244f45}
+.ink-art:before{content:'';position:absolute;inset:-2px;background:url("lantern-stories-085d9314f279.webp") var(--x) var(--y)/300% 300% no-repeat}
+.ink .ink-card-label,.ink button.ink-pin {
+  position:absolute;top:11px;z-index:1;color:#fff;background:#101e20c9;
+  -webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px);border:1px solid #ffffff29
+}
+.ink .ink-card-label{left:11px;border-radius:30px;font-size:11px;letter-spacing:.025em;font-weight:650;line-height:1.3;padding:6px 11px}
+.ink button.ink-pin{display:grid;place-items:center;border-radius:50%;width:36px;height:36px;right:11px}
+.ink .ink-pin:after{content:'';position:absolute;inset:-5px}
+.ink .ink-pin[aria-pressed=true]{color:#18312d;background:#ffe6a9}
+.ink .ink-pin[aria-pressed=true] svg{fill:currentColor}
+.ink .ink-caption{display:flex;flex-direction:column;gap:4px;padding:12px 2px 5px}
+.ink .ink-caption strong{font:600 24px/1.4 var(--ink-han);color:var(--ink);letter-spacing:.02em}
+.ink .ink-caption b{font-size:15px;line-height:1.35;font-weight:550;color:var(--ink)}
+.ink .ink-caption small,.ink .ink-context small{display:block;font-size:12px;color:var(--muted);line-height:1.45;font-weight:450}
+.ink-caption em{margin:0 4px}
+.ink .ink-tabs{background:var(--fill);padding:4px;border-radius:99px;gap:2px;margin:18px 0;width:fit-content}
+.ink .ink-tabs button{background:transparent;border-color:transparent}
+.ink .ink-find{background:var(--surface);border:1px solid var(--line);padding:4px 15px;border-radius:17px;gap:10px;display:flex}
+.ink .ink-find input{flex:1 1 0;min-width:0;width:0;box-shadow:none!important;border:none!important;background:none!important;padding:10px 0;font-size:16px}
+.ink .ink-find button{flex:none;font-size:13px}
+.ink .ink-filters{flex-wrap:wrap;margin:16px 0 0;gap:6px}
+.ink .ink-filters button{min-height:38px;padding:8px 14px;font-size:13px}
+.ink .ink-empty,.ink .ink-finish{display:grid;justify-items:center;text-align:center;gap:16px;padding:40px 12px;line-height:1.55}
+.ink-empty>svg{width:44px;height:44px;color:var(--green)}
+.ink .ink-info{margin:12px 0 16px}
+.ink-library,.ink-reader{padding-block:16px 38px}
+.ink-reader,.ink-library #ink-page{width:min(100%,790px);margin-inline:auto}
+.ink .ink-banner{border-radius:22px;overflow:hidden;isolation:isolate;position:relative;display:flex;align-items:flex-end;padding:clamp(18px,3vw,32px);min-height:clamp(184px,22vw,255px);color:#fff9ed;margin:6px 0 18px}
+.ink-banner .ink-art{position:absolute;inset:0 auto auto 0;width:100%;height:auto;min-height:100%;top:50%;transform:translateY(-50%);z-index:-2;border-radius:0}
+.ink-banner:after{position:absolute;content:'';inset:0;z-index:-1;background:linear-gradient(0deg,#031816f7,transparent 93%),linear-gradient(90deg,#0615176b,transparent)}
+.ink-banner small{font-weight:600;font-size:12px;letter-spacing:.07em}
+html.ax #view .ink-banner h1{font:600 clamp(28px,4vw,44px)/1.35 var(--ink-han);letter-spacing:.04em;margin:6px 0;color:#fff9ed}
+.ink .ink-controls{flex-wrap:wrap;gap:8px}
+.ink .ink-controls button{font-size:13px;padding:9px 14px}
+.ink #ink-page,.ink .ink-line{scroll-margin-top:105px}
+.ink .ink-lines{border-block:1px solid var(--line);padding-block:10px}
+.ink .ink-line{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;padding:16px 14px;border-radius:16px;align-items:start}
+.ink .ink-line[data-current=true]{background:var(--soft)}
+.ink .ink-audio{height:42px;width:38px;color:var(--green);display:grid;place-items:center}
+.ink .ink-zh,.ink .ink-token{font:500 var(--ink-size,27px)/1.72 var(--ink-han);color:var(--ink)}
+.ink .ink-zh{overflow-wrap:anywhere;line-break:strict}
+.ink button.ink-token{display:inline-block;letter-spacing:.04em;vertical-align:baseline;padding:0 1px;min-height:42px;border-radius:5px}
+.ink .ink-token[data-saved=true]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px;text-decoration-color:var(--ink-seal)}
+.ink .ink-token rt{font:500 13px/1.25 system-ui;color:var(--green);letter-spacing:normal;user-select:none}
+.ink .ink-line p,.ink-definition p,.ink-quiz p{font-size:16px;line-height:1.55;color:var(--muted);margin:5px 0 0}
+.ink .ink-foot{justify-content:center;gap:14px;margin-top:22px}
+.ink-definition{text-align:center;padding:8px 0 12px}
+.ink.ink-definition h2{font:600 48px/1.3 var(--ink-han);margin:0 0 5px}
+.ink-definition strong{font-size:20px;color:var(--green)}
+.ink-definition .ink-controls{justify-content:center;margin:18px 0}
+.ink-definition .ink-example,.ink-proof [lang=zh]{font:500 23px/1.7 var(--ink-han);margin:12px 0 4px}
+.ink-definition p{margin-bottom:12px}
+.ink .ink-wordrow{padding:14px 0;gap:14px;border-bottom:1px solid var(--line)}
+.ink .ink-wordrow .ink-btn{padding:10px;border-radius:50%;width:44px;flex:none}
+.ink button.ink-context{flex:1;text-align:left;line-height:1.65;font-size:15px}
+.ink .ink-context strong{font:600 23px/1.6 var(--ink-han);margin-right:8px}
+.ink .ink-quiz{padding:clamp(14px,3vw,26px);border-radius:22px;border:1px solid var(--line);background:var(--surface);outline:none}
+html.ax #view .ink .ink-quiz h2{margin-bottom:18px;text-wrap:balance}
+html.ax #view .ink .ink-quiz h2[lang=zh]{font:600 44px/1.3 var(--ink-han)}
+.ink button.ink-option{display:block;width:100%;min-height:52px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:14px 16px;margin-bottom:9px;line-height:1.35}
+.ink .ink-option[data-mark=right]{background:var(--soft);border-color:var(--green);color:var(--green)}
+.ink .ink-option[data-mark=wrong]{border-color:var(--ink-seal);color:var(--ink-seal)}
+.ink .ink-proof{padding:15px 0 20px;line-height:1.5}
+.ink .ink-finish b{background:#bb3823;width:72px;height:72px;border-radius:18px;display:grid;place-items:center;transform:rotate(-7deg);color:#fff2d3;font:600 42px/1 var(--ink-han)}
+@keyframes ink-stamp{from{transform:scale(1.45) rotate(5deg);opacity:.25}}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.flow-reduce-motion) .ink-fall i{animation:ink-fall 9s ease-in-out infinite}
+  body:not(.flow-reduce-motion) .ink-finish b{animation:ink-stamp .38s ease-out}
+  body:not(.flow-reduce-motion) .ink-cover .ink-art:before{transition:transform .55s cubic-bezier(.2,.7,.3,1)}
+  body:not(.flow-reduce-motion) .ink button{transition:background .18s,transform .18s}
+  body:not(.flow-reduce-motion) .ink button:active{transform:scale(.975)}
+}
+@media(hover:hover){
+  .ink .ink-cover:hover .ink-art:before{transform:scale(1.055)}
+  .ink .ink-token:hover,.ink .ink-option:enabled:hover,.ink .ink-btn:enabled:hover{background:var(--fill);color:var(--green)}
+  .ink .ink-link:hover{text-decoration:underline}
+}
+@media(max-width:760px){
+  .ink .ink-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+  .ink.ink-shelf .ink-grid{display:flex;overflow:auto;padding:4px 3px 9px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .ink-shelf .ink-card{flex:none;width:clamp(218px,72%,310px);scroll-snap-align:start}
+  html.ax #view .ink-land{background-position:65% 50%;padding:26px 22px}
+  html.ax #view .ink-land .feed-home-copy{max-width:64%}
+  html.ax #view .ink-land .rx-hero-description{max-width:57%;font-size:14px}
+  html.ax #view .ink-land .ax-hero-actions button{font-size:13px!important;padding:10px 15px}
+}
+@media(max-width:560px){
+  html.ax #view .rx-home{gap:16px}
+  html.ax #view .rx-greeting h1{font-size:26px}
+  html.ax #view .rx-greeting .rx-home-progress{font-size:12px}
+  html.ax #view .rx-home-start{border-radius:21px}
+  html.ax #view .ink-land{
+    min-height:352px;padding:118px 18px 20px;justify-content:flex-end;gap:10px;
+    background:linear-gradient(0deg,#071f1d 0%,#071f1df7 27%,#071f1da6 52%,transparent 77%),#071f1d url("lantern-riverside-cf2b1d705d4f.webp") 85% 0/auto 69% no-repeat
+  }
+  html.ax #view .ink-land .ink-label{font-size:10px;color:#ffe4b8;text-shadow:0 1px 4px #06201e}
+  html.ax #view .ink-land h2{font-size:34px!important;max-width:17ch;margin-top:9px!important}
+  html.ax #view .ink-land .feed-home-copy,html.ax #view .ink-land .rx-hero-description{max-width:100%}
+  html.ax #view .ink-land .ax-hero-actions{margin-top:4px;gap:7px;width:100%}
+  html.ax #view .ink-land .ax-hero-actions button{padding:10px;flex:1 1 auto;font-size:12px!important;gap:5px}
+  html.ax #view .ink-land .ax-hero-actions button svg{width:14px;height:14px}
+  .ink .ink-head{margin-bottom:8px}
+  .ink .ink-caption strong{font-size:21px}
+  .ink .ink-caption b{font-size:14px}
+  .ink-library .ink-grid{grid-template-columns:minmax(0,1fr)}
+  .ink .ink-tabs{width:100%}
+  .ink .ink-tabs button{font-size:12px;flex:1 1 auto;padding:6px}
+  .ink .ink-find{padding:4px 10px;gap:7px}
+  .ink .ink-find button{font-size:12px}
+  .ink .ink-filters button{font-size:12px;padding:8px 12px}
+  .ink .ink-controls{gap:5px}
+  .ink .ink-controls button{font-size:12px;padding:8px 11px}
+  .ink .ink-line{padding:12px 7px;gap:5px;grid-template-columns:32px minmax(0,1fr)}
+  .ink .ink-audio{width:32px}
+  .ink .ink-foot{gap:6px;flex-wrap:wrap}
+  .ink .ink-foot .ink-action,.ink .ink-foot .ink-btn{padding:10px 12px;font-size:13px}
+  .ink .ink-banner{min-height:165px}
+  .ink .ink-reader{padding-top:0}
+  .ink-library,.ink-reader{padding-block:0 24px}
+  html.ax #view .ink-pet .rx-companion-scene{flex-wrap:wrap;gap:6px}
+}
+@media(max-width:365px){
+  html.ax #view .rx-home .rx-greeting{flex-wrap:wrap}
+  html.ax #view .ink-land h2{font-size:29px!important}
+  html.ax #view .ink-land .ax-hero-actions button{font-size:12px!important;padding:9px 8px}
+  html.ax #view .ink-land .ax-hero-actions .btn.primary svg{display:none}
+  .ink .ink-find>svg{display:none}
+}
+html.ax #view .ink-land .feed-home-copy{align-self:flex-start}
+html.ax #view .ink-land h2{text-shadow:0 2px 16px #001c1bcc}
+html.ax #view .ink-land .rx-hero-description{text-shadow:0 1px 4px #00221f}
+html.ax #view .ink-cover{display:flex;flex-direction:column;align-items:stretch}
+html.ax #view .ink-cover .ink-art{width:100%;flex:none}
+.ink-nav svg,.mobile-nav .ink-nav svg{stroke:currentColor;fill:none;stroke-width:1.75;stroke-linejoin:round}
+html.ax body[data-view=home] .topbar .crumb{opacity:1}
+@media(min-width:761px) and (max-width:1230px){
+ html.ax #view .ink-land{background-position:56% center}
+ html.ax #view .ink-land h2{font-size:39px!important}
+}
+.ink .ink-phrase{display:inline-block;white-space:nowrap;max-width:100%;vertical-align:baseline}
+.ink-banner .ink-art{left:0}
+.ink .ink-passport{padding:0 15px;margin:0 0 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.ink-passport summary{cursor:pointer;padding:15px 0;font-weight:650;font-size:14px}
+.ink-passport summary span{float:right;font-weight:500;color:var(--muted);font-size:13px}
+.ink-passport p{font-size:14px;line-height:1.45;color:var(--muted);margin:0 0 14px}
+.ink-passport>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:0 0 16px}
+.ink .ink-passport button{display:grid;grid-template-columns:40px 1fr;align-items:center;text-align:left;gap:3px 12px;padding:12px;background:var(--bg);border-radius:14px;font-size:14px}
+.ink-passport button b{grid-row:span 2;display:grid;place-items:center;width:38px;height:38px;color:var(--ink-seal);border:2px solid currentColor;border-radius:9px;transform:rotate(-4deg);font:600 22px/1 var(--ink-han)}
+.ink-passport button[data-full=true] b{background:#bd3b26;border-color:#bd3b26;color:#fff6df}
+.ink-passport button span{font-size:12px;color:var(--muted)}
+.ink-passport button i{grid-column:1/-1;border-radius:4px;background:linear-gradient(to right,var(--green) var(--pct),var(--line) var(--pct));height:4px;width:100%;margin-top:8px}
+@media(max-width:600px){
+ .ink-passport>div{gap:5px}
+ .ink .ink-passport button{display:flex;flex-direction:column;text-align:center;padding:9px 2px;font-size:11px;justify-content:space-between}
+ .ink-passport button b{margin-bottom:6px}
+ .ink-passport button i{width:86%}
+ .ink-reader #ink-page>.ink-controls{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr .65fr;align-items:stretch;gap:4px}
+ .ink-reader #ink-page>.ink-controls button{padding:9px 3px;gap:3px;font-size:12px}
+ .ink-reader #ink-play svg{width:15px}
+ body[data-view=reader]:has(.ink-reader) #course-selector{display:none!important}
+ html.ax #view .ink-land .ax-hero-actions button{min-height:44px}
+}
+@media(max-width:365px){.ink-reader #ink-play svg{display:none}.ink-passport summary span{float:none;display:block;margin:4px 0 0 15px}}

@@ -1,7 +1,0 @@
-.study-layout{display:grid;gap:14px}
-#outline{border-top:1px solid var(--sep);padding-top:6px}
-#units{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px}
-#units button{width:100%;text-align:left;justify-content:flex-start}
-#lesson progress{margin:10px 0 4px}#lesson .step{font-size:12px}
-.example p{margin:5px 0}.example [lang]{font:500 clamp(24px,4vw,38px)/1.45 var(--font-zh)}
-#lesson h3{font-size:15px;margin-bottom:5px}#lesson .example details{margin:6px 0 0}

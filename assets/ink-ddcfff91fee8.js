@@ -1,0 +1,307 @@
+// Ink stories share the app's state, views, history and audio. They don't award
+// character mastery or modify the chapter curriculum.
+const Ink = (() => {
+  const stories = INK_STORIES, lex = INK_LEXICON;
+  const byID = new Map(stories.map(s=>[s.id,s]));
+  const words = line => line.match(/[一-鿿¹]+|[^一-鿿¹\s]/gu) || [];
+  const plain = token => token.replace('¹','');
+  const traditional = () => state.settings.script==='traditional';
+  const zh = token => traditional() ? lex.get(token)?.[0] || token : plain(token);
+  const title = story => traditional()?story.tw:story.zh;
+  const lineText = line => words(line).map(zh).join('');
+  const levels = ['','Starter','Everyday','Growing','Challenge'];
+  const themes = ['Night market','Campus','Rain','Food','Travel','Bookshop','Tea','Winter','Shanghai'];
+  const seals=['市','校','雨','食','行','書','茶','雪','江'];
+  function passport(){
+    return `<details class="ink-passport"><summary>Story passport <span>${desk().done.length} / ${stories.length} stamps</span></summary>
+      <p>Get both answers right to stamp a story. Choose a scene to open its next unread story.</p>
+      <div>${themes.map((name,i)=>{
+        const group=stories.filter(s=>s.art===i),next=group.find(s=>!desk().done.includes(s.id))||group[0];
+        const total=group.filter(s=>desk().done.includes(s.id)).length;
+        return `<button onclick="Ink.open('${next.id}')" data-full="${total===4}"><b lang="zh">${seals[i]}</b>
+          <strong>${name}</strong><span>${total} / 4</span><i style="--pct:${25*total}%"></i></button>`;
+      }).join('')}</div></details>`;
+  }
+  const desk = () => rxDesk().ink ??= validate();
+  let tab='Stories', filter='All', query='', run=null, listening=null;
+  function validate(raw={}) {
+    const data = {pins:[],done:[],saved:[],pos:{},last:'',pinyin:false,english:false,focus:false};
+    if(!raw||typeof raw!=='object')return data;
+    for(const key of ['pins','done'])data[key]=stories.filter(s=>Array.isArray(raw[key])&&raw[key].includes(s.id)).map(s=>s.id);
+    const seen=new Set();
+    for(const row of Array.isArray(raw.saved)?raw.saved:[]){
+      if(!Array.isArray(row))continue;
+      const [word,id,i]=row,line=byID.get(id)?.lines[Number.isInteger(i)?i:-1];
+      if(line&&lex.has(word)&&!seen.has(word)&&words(line[0]).includes(word)){
+        data.saved.push([word,id,i]);seen.add(word);
+      }
+    }
+    for(const s of stories){
+      const pos=raw.pos?.[s.id];
+      if(Number.isInteger(pos)&&pos>=0)data.pos[s.id]=Math.min(s.lines.length-1,pos);
+    }
+    if(byID.has(raw.last))data.last=raw.last;
+    for(const k of ['pinyin','english','focus'])data[k]=raw[k]===true;
+    return data;
+  }
+  const has = key => desk().saved.some(([w])=>w===key);
+  const book = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2.5-10-1v14c4-1.5 7-1 10 1 3-2 6-2.5 10-1V5c-4-1.5-7-1-10 1v14"/></svg>';
+  const bookmark = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></svg>';
+  const art = s => '<span aria-hidden="true" class="ink-art" style="--x:'+(s.art%3*50)+'%;--y:'+(Math.floor(s.art/3)*50)+'%"></span>';
+  const count = s => s.lines.reduce((n,[line])=>n+line.match(/[一-鿿]/g).length,0);
+  function pin(s) {
+    return `<button class="ink-pin" data-pin="${s.id}" aria-label="Bookmark ${esc(s.title)}" aria-pressed="${desk().pins.includes(s.id)}" onclick="Ink.pin('${s.id}',this)">${bookmark}</button>`;
+  }
+  function togglePin(id,el){
+    const d=desk(),on=!d.pins.includes(id);
+    d.pins=on?[...d.pins,id]:d.pins.filter(x=>x!==id);save();
+    el.setAttribute('aria-pressed',String(on));
+    if(currentView==='read'&&filter==='Saved')results();
+    toast(on?'Story bookmarked':'Bookmark removed');
+  }
+  function card(s){
+    const d=desk(),done=d.done.includes(s.id),started=s.id in d.pos;
+    return `<article class="ink-card"><button class="ink-cover" onclick="Ink.open('${s.id}')">
+      ${art(s)}<span class="ink-card-label">${done?'✓ Read':started?'Resume · '+(d.pos[s.id]+1)+'/'+s.lines.length:'Level '+s.level}</span>
+      <span class="ink-caption"><strong lang="zh">${title(s)}</strong><b>${esc(s.title)}</b><small>${themes[s.art]} <em>·</em> ${count(s)} characters</small></span>
+      </button>${pin(s)}</article>`;
+  }
+  function picks(){
+    const d=desk(),last=byID.get(d.last),out=[],used=new Set();
+    if(last&&!d.done.includes(last.id)){out.push(last);used.add(last.art)}
+    const start=selectedCourseId==='chinese-2'?9:0;
+    const pool=stories.slice(start).concat(stories.slice(0,start));
+    for(const s of pool.filter(s=>!d.done.includes(s.id)).concat(pool)){
+      if(used.has(s.art))continue;
+      out.push(s);used.add(s.art);
+      if(out.length===3)break;
+    }
+    return out;
+  }
+  function shelf(){
+    return `<section class="ink ink-shelf" aria-label="Stories">
+      <div class="ink-head"><h2>Short stories</h2><button class="ink-link" onclick="Ink.library('Stories',true)">All ${stories.length} ${icon('arrow')}</button></div>
+      <div class="ink-grid">${picks().map(card).join('')}</div></section>`;
+  }
+  function library(next='Stories',reset=false){
+    tab=next;run=null;
+    if(reset){filter='All';query=''}
+    if(currentView!=='read')navigate('read');
+    else {render();window.scrollTo({top:0})}
+  }
+  const tabs = () => `<div class="ink-tabs" role="group" aria-label="Reading collections">${['Stories','My words','Course texts'].map(t=>`<button aria-pressed="${t===tab}" onclick="Ink.library('${t}')">${t}${t==='My words'&&desk().saved.length?' · '+desk().saved.length:''}</button>`).join('')}</div>`;
+  const courseLibrary=renderRead;
+  function render(){
+    stop();
+    if(tab==='Course texts'){
+      courseLibrary();
+      $('view').insertAdjacentHTML('afterbegin','<div class="ink ink-before">'+tabs()+'</div>');return;
+    }
+    const d=desk();
+    $('view').innerHTML=`<section class="ink ink-library"><div class="ink-head"><h1>Reading room</h1><span>${d.done.length} / ${stories.length} read</span></div>
+      ${tabs()}
+      ${tab==='My words'?bank():`${passport()}<div class="ink-find">${icon('search')}<input type="search" value="${esc(query)}" aria-label="Search stories" placeholder="Search English, 汉字 or pinyin" oninput="Ink.search(this.value)"><button aria-label="Random unread story" onclick="Ink.random()">Surprise me</button></div>
+      <div class="ink-filters" role="group" aria-label="Story filters">${['All','Saved','Unread',1,2,3,4].map(t=>`<button aria-pressed="${filter===t}" onclick="Ink.filter('${t}',this)">${typeof t==='number'?'Level '+t:t}</button>`).join('')}</div>
+      <div id="ink-results">${matches()}</div>`}</section>`;
+  }
+  const fold = s => s.toLowerCase().normalize('NFD').replace(/u\u0308/g,'v').replace(/[\u0300-\u036f\s’']/g,'');
+  function pool(){
+    const q=fold(query),d=desk();
+    return stories.filter(s=>{
+      if(filter==='Saved'&&!d.pins.includes(s.id)||filter==='Unread'&&d.done.includes(s.id)||typeof filter==='number'&&s.level!==filter)return false;
+      return !q||fold([s.title,s.zh,s.tw,themes[s.art],...s.lines.flatMap(([l,en])=>[en,plain(l),words(l).map(t=>lex.get(t)?.[0]||t).join(''),words(l).map(t=>lex.get(t)?.[1]||'').join('')])].join('|')).includes(q);
+    });
+  }
+  function matches(){
+    const list=pool();
+    return `<p class="ink-info" role="status">${list.length} ${list.length===1?'story':'stories'}${typeof filter==='number'?' · '+levels[filter]:''}</p>`+
+      (list.length?'<div class="ink-grid">'+list.map(card).join('')+'</div>':
+      `<div class="ink-empty">${filter==='Saved'&&!query?'Bookmark a cover to keep it here.':'No matches for these filters.'}<button class="ink-action" onclick="Ink.library('Stories',true)">Browse all stories</button></div>`);
+  }
+  function results(){$('ink-results').innerHTML=matches()}
+  function setFilter(t,el){
+    filter=Number(t)||t;
+    el.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));results();
+  }
+  function random(){
+    const list=pool(),newOnes=list.filter(s=>!desk().done.includes(s.id));
+    if(!list.length)return toast('Clear your search or try another level.');
+    const source=newOnes.length?newOnes:list;openStory(source[Math.floor(Math.random()*source.length)].id);
+  }
+  function openStory(id,line){
+    const s=byID.get(id);if(!s)return;
+    stop();stopReadingAudio();labStop();inkStop();run=null;
+    if(currentView!=='reader'||!byID.has(activeReading))rememberPage('reader',true);
+    if(currentView==='home'){tab='Stories';query='';filter='All'}
+    const d=desk();d.last=id;d.pos[id]=line??(d.done.includes(id)?0:d.pos[id]??0);
+    activeReading=id;currentView='reader';save();chrome();reader(id);
+    window.scrollTo({top:0,behavior:'instant'});
+    if(d.pos[id]&&!d.focus)reveal(d.pos[id]);
+  }
+  const current = () => currentView==='reader'&&byID.get(activeReading);
+  const pos = s => desk().pos[s.id]??0;
+  function reveal(i){$('ink-line-'+i)?.scrollIntoView?.({block:'center'})}
+  function typeset(line,i,pinyin){
+    // Bind opening and closing punctuation to a word so a line never starts with a comma.
+    const tokens=words(line),parts=[];
+    let prefix='';
+    for(let j=0;j<tokens.length;j++){
+      const w=tokens[j];
+      if(!lex.has(w)){prefix+=w;continue}
+      let end='';
+      while(j+1<tokens.length&&!lex.has(tokens[j+1])&&tokens[j+1]!=='“')end+=tokens[++j];
+      const token=`<button class="ink-token" data-word="${w}" data-saved="${has(w)}" onclick="Ink.lookup('${w}',${i})">${pinyin?`<ruby>${zh(w)}<rt>${lex.get(w)[1]}</rt></ruby>`:zh(w)}</button>`;
+      parts.push(prefix||end?`<span class="ink-phrase">${prefix}${token}${end}</span>`:token);
+      prefix='';
+    }
+    return parts.join('')+prefix;
+  }
+  function sentence(s,i){
+    const [line,en]=s.lines[i],d=desk();
+    return `<div class="ink-line" id="ink-line-${i}" data-current="${pos(s)===i}">
+      <button class="ink-audio" aria-label="Listen to sentence ${i+1}" onclick="Ink.play(${i})">${icon('sound')}</button>
+      <div><div class="ink-zh" lang="zh">${typeset(line,i,d.pinyin)}</div>
+      ${d.english?`<p>${esc(en)}</p>`:''}</div></div>`;
+  }
+  function body(s){
+    const d=desk(),i=pos(s),last=i===s.lines.length-1;
+    return `<div class="ink-lines" style="--ink-size:${state.settings.size}px">${d.focus?sentence(s,i):s.lines.map((_,j)=>sentence(s,j)).join('')}</div>
+      <div class="ink-foot">${d.focus?`<button class="ink-btn" ${i?'':'disabled'} onclick="Ink.move(-1)">Previous</button><span>${i+1} / ${s.lines.length}</span>`:''}
+      ${!d.focus||last?`<button class="ink-action" onclick="Ink.check()">Check understanding ${icon('arrow')}</button>`:`<button class="ink-action" onclick="Ink.move(1)">Next ${icon('arrow')}</button>`}</div>`;
+  }
+  function reader(id){
+    const s=byID.get(id),d=desk();
+    $('view').innerHTML=`<article class="ink ink-reader"><button class="ink-link" onclick="Ink.library('Stories')">${icon('back')} Stories</button>
+      <div class="ink-banner">${art(s)}${pin(s)}<div><small>Level ${s.level} &nbsp; · &nbsp; ${count(s)} characters</small><h1 lang="zh">${title(s)}</h1><span>${esc(s.title)}</span></div></div>
+      <div id="ink-page"><div class="ink-controls">
+      <button class="ink-btn" id="ink-play" onclick="Ink.play()">${icon('sound')} Listen</button>
+      ${[['pinyin','Pinyin'],['english','English'],['focus','Focus']].map(([k,l])=>`<button class="ink-btn" aria-pressed="${d[k]}" title="${k==='focus'?'Read one line at a time':l}" onclick="Ink.toggle('${k}',this)">${l}</button>`).join('')}
+      <button class="ink-btn" aria-label="Change text size" onclick="Ink.size()">Aa</button></div>
+      <p class="ink-info">Tap any word to hear it, see its meaning or save it.</p>
+      <div id="ink-body">${body(s)}</div></div></article>`;
+  }
+  function redraw(){const s=current();if(s&&$('ink-body'))$('ink-body').innerHTML=body(s)}
+  function toggle(k,btn){
+    stop();const d=desk();d[k]=!d[k];btn.setAttribute('aria-pressed',String(d[k]));save();redraw();
+  }
+  function size(){const sizes=[23,27,32];setSetting('size',sizes[(sizes.indexOf(state.settings.size)+1)%3]);redraw()}
+  function move(n){
+    stop();const s=current(),i=pos(s)+n;if(!s.lines[i])return;desk().pos[s.id]=i;save();redraw();
+  }
+  function stop(){
+    if(!listening)return;
+    listening=null;studioSpeechToken++;window.speechSynthesis?.cancel();studioSpeechPhase='idle';studioSpeaking='';
+    if($('ink-play'))$('ink-play').innerHTML=icon('sound')+' Listen';
+  }
+  function play(single){
+    const was=listening;stop();if(was&&single==null)return;
+    const s=current();if(!s)return;
+    const ticket=listening={};
+    const next=i=>{
+      if(ticket!==listening||current()!==s)return;
+      if(!s.lines[i])return stop();
+      desk().pos[s.id]=i;save();redraw();
+      $('ink-play').textContent='Stop';
+      if(single==null&&!desk().focus)reveal(i);
+      speak(lineText(s.lines[i][0]),undefined,{kind:'reading',onEnd:()=>{if(ticket===listening)single==null?next(i+1):stop()},onError:()=>{if(ticket===listening)stop()}});
+    };
+    next(single??(pos(s)===s.lines.length-1?0:pos(s)));
+  }
+  function lookup(w,i){
+    stop();const s=current();desk().pos[s.id]=i;save();
+    document.querySelectorAll('.ink-line').forEach(el=>el.dataset.current=String(el.id==='ink-line-'+i));
+    const [,py,en]=lex.get(w);
+    personalMarkAssistance(plain(w));
+    studyModal(`<section class="ink ink-definition"><h2 lang="zh">${zh(w)}</h2><strong>${esc(py)}</strong><p>${esc(en)}</p>
+      <div class="ink-controls"><button class="ink-btn" onclick="speak('${zh(w)}')">${icon('sound')} Listen</button>
+      <button class="ink-action" onclick="Ink.saveWord('${w}',${i},this)">${has(w)?'Remove word':'Save word'}</button></div>
+      <div class="ink-example" lang="zh">${lineText(s.lines[i][0])}</div><p>${esc(s.lines[i][1])}</p>
+      ${[...new Set(plain(w))].filter(c=>cardByChar[c]).map(c=>`<button class="ink-btn" onclick="openStudyCharacter('${c}')">Study ${text(c)} ${icon('arrow')}</button>`).join('')}</section>`);
+  }
+  function saveWord(w,i,el){
+    const d=desk(),remove=has(w);
+    if(remove)d.saved=d.saved.filter(([key])=>key!==w);
+    else d.saved.unshift([w,current().id,i]);
+    save();
+    if(el){el.textContent=remove?'Save word':'Remove word';
+      document.querySelectorAll('.ink-token').forEach(b=>{if(b.dataset.word===w)b.dataset.saved=String(!remove)})}
+    else render();
+    toast(remove?'Removed from My words':'Saved to My words');
+  }
+  function bank(){
+    const list=desk().saved;
+    if(!list.length)return '<div class="ink-empty">'+book+'Tap a word in a story and choose Save word to practice it here.<button class="ink-action" onclick="Ink.library(\'Stories\',true)">Find a story</button></div>';
+    return `<div id="ink-page"><div class="ink-head"><h2>My words</h2><button class="ink-action" onclick="Ink.drill()">Practice ${Math.min(list.length,10)} ${icon('arrow')}</button></div>
+      ${list.map(([w,id,i])=>`<div class="ink-wordrow"><button class="ink-btn" aria-label="Listen to ${zh(w)}" onclick="speak('${zh(w)}')">${icon('sound')}</button>
+        <button class="ink-context" onclick="Ink.open('${id}',${i})"><strong lang="zh">${zh(w)}</strong> ${lex.get(w)[1]} · ${esc(lex.get(w)[2])}<small>${esc(byID.get(id).title)} ↗</small></button>
+        <button class="ink-btn" aria-label="Remove ${zh(w)}" onclick="Ink.saveWord('${w}')">${icon('close')}</button></div>`).join('')}</div>`;
+  }
+  function drill(){
+    const deck=shuffle([...desk().saved]).slice(0,10),choices=[...lex.keys()];
+    if(!deck.length)return;
+    begin(deck.map(([w,id,i])=>{
+      const answer=lex.get(w)[2],others=shuffle(choices.filter(k=>lex.get(k)[2]!==answer));
+      return {s:byID.get(id),i,q:zh(w),correct:answer,options:shuffle([answer,...[...new Set(others.map(k=>lex.get(k)[2]))].slice(0,2)]),w};
+    }),null);
+  }
+  function check(){
+    const s=current();if(!s)return;
+    stop();begin(s.check.map(([i,q,a,b,c])=>({s,i,q,correct:a,options:shuffle([a,b,c])})),s);
+  }
+  function begin(list,story){
+    run={list,story,at:0,right:0,chosen:null};paint();
+    $('ink-page').scrollIntoView?.({block:'start'});
+  }
+  function paint(){
+    const {list,story,at,right,chosen}=run,t=list[at],hit=chosen===t?.correct;
+    const leave=story?'Ink.reread()':"Ink.library('My words')";
+    const back=`<button class="ink-link" onclick="${leave}">${icon('back')} ${story?'Read again':'My words'}</button>`;
+    let html='';
+    if(!t){
+      const perfect=right===list.length;
+      if(story&&perfect&&!desk().done.includes(story.id)){desk().done.push(story.id);save()}
+      const next=story&&stories.find(s=>!desk().done.includes(s.id)&&s.id!==story.id&&s.level===story.level);
+      html=`<div class="ink-finish"><b lang="zh">${perfect?(story?seals[story.art]:'好'):text('练')}</b><h2>${right} / ${list.length} correct</h2><p>${perfect?(story?themes[story.art]+' · Level '+story.level+' stamp earned':'Practice complete'):'Try the missed answers again.'}</p>
+        <button class="ink-action" onclick="${!perfect?(story?'Ink.check()':'Ink.retry()'):next?"Ink.open('"+next.id+"')":story?"Ink.library('Stories')":'Ink.drill()'}">${perfect?(story?(next?'Next story':'All stories'):'Practice again'):'Try again'} ${icon('arrow')}</button></div>`;
+    }else{
+      html=`<p class="ink-info">${story?'Story check':'Word practice'} · ${at+1} of ${list.length}</p>
+        <h2 ${t.w?'lang="zh"':''}>${esc(t.q)}</h2>
+        ${t.options.map((opt,i)=>`<button class="ink-option" ${chosen!==null?'disabled':''} data-mark="${chosen===null?'':opt===t.correct?'right':opt===chosen?'wrong':''}" onclick="Ink.answer(${i})">${chosen===null?'':opt===t.correct?'✓ ':opt===chosen?'✕ ':''}${esc(opt)}</button>`).join('')}
+        ${chosen===null?'':`<div class="ink-proof" role="status"><b>${hit?'Correct':'Answer · '+esc(t.correct)}${t.w?' · '+lex.get(t.w)[1]:''}</b>
+          <div lang="zh">${lineText(t.s.lines[t.i][0])}</div>${esc(t.s.lines[t.i][1])}</div>
+          <button class="ink-action" onclick="Ink.next()">${at===list.length-1?'Results':'Continue'} ${icon('arrow')}</button>`}`;
+    }
+    $('ink-page').innerHTML='<div class="ink-quiz" tabindex="-1">'+back+html+'</div>';
+    $('ink-page').querySelector('.ink-quiz')?.focus?.({preventScroll:true});
+  }
+  function answer(i){
+    const t=run?.list[run.at];if(!t||run.chosen!==null||!t.options[i])return;
+    run.chosen=t.options[i];if(run.chosen===t.correct)run.right++;else t.missed=true;paint();
+  }
+  function next(){if(!run?.chosen)return;run.at++;run.chosen=null;paint();$('ink-page').scrollIntoView?.({block:'start'})}
+  function retry(){begin(run.list.filter(t=>t.missed).map(t=>({...t,missed:false,options:shuffle(t.options)})),null)}
+  return {validate,book,shelf,library,render,reader,lookup,saveWord,play,stop,toggle,size,move,check,drill,answer,next,retry,random,
+    pin:togglePin,open:openStory,filter:setFilter,search:q=>{query=q;results()},hasStory:id=>byID.has(id),
+    reread:()=>{run=null;desk().pos[activeReading]=0;save();reader(activeReading);window.scrollTo({top:0})}};
+})();
+
+rxDesk().ink=Ink.validate(window.__inkDesk);
+delete window.__inkDesk;
+renderRead=Ink.render;
+const inkCourseReader=renderReader;
+renderReader=function(id){return Ink.hasStory(id)?Ink.reader(id):inkCourseReader(id)};
+const inkChrome=chrome;
+chrome=function(...args){Ink.stop();return inkChrome(...args)};
+const inkNav=mainNavigationMarkup;
+mainNavigationMarkup=function(mobile=false){
+  const markup=inkNav(mobile),reading=['read','reader'].includes(currentView);
+  const entry=`<button type="button" class="${reading?'active ':''}ink-nav" ${reading?'aria-current="page"':''} onclick="Ink.library('Stories')">${Ink.book}<span>Read</span></button>`;
+  const base=reading?markup.replace(/\bactive\b/g,'').replace(/ aria-current="page"/g,''):markup;
+  if(mobile){
+    const nav=base.replace(/<button[^>]*bx-nav-arcade[^>]*>[\s\S]*?<\/button>/,entry);
+    return ['arcade','game'].includes(currentView)?nav.replace('class=" bx-nav-tools ', 'aria-current="page" class="active bx-nav-tools '):nav;
+  }
+  const action="Ink.library('Stories')";
+  if(typeof AX_PRIMARY!=='undefined'&&!AX_PRIMARY.includes(action))AX_PRIMARY.splice(2,0,action);
+  return base.replace(/<button[^>]*scroll-nav-tab/,match=>entry+match);
+};

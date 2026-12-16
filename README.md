@@ -2,6 +2,18 @@
 
 [Open Eric’s Chinese](https://3ricw.github.io/Chinese/).
 
+## Reading room · December 2026
+
+Open **Read** or choose a cover on Home. The 36 illustrated stories span four difficulty levels and nine scenes. **Course texts** opens the existing 76 readings across Chinese 1 and Chinese 2. On phones, **Tools → Open Arcade** opens games.
+
+- Search by Chinese, English or pinyin. Bookmark a story, filter unread stories or choose **Surprise me**.
+- Tap a word for pronunciation, a gloss and its original sentence. **Save word** adds it to **My words**. Practice up to ten words at a time and retry misses.
+- **Focus** shows one line at a time. Pinyin and English are independent. **Listen** uses the device’s Mandarin voice. Playback, word lookup and Focus navigation update the saved line.
+- Answer both questions correctly to earn a story stamp. Open **Story passport** to see each scene and jump to the next unread story there. These stamps are separate from spaced character recall and course grades.
+- Bookmarks, saved words, positions, stamps and reading preferences live under `readingDesk.ink` in the existing backup. The retired exam links return to Home. Existing storage for the older page is left alone.
+
+Run `node tests/ink.cjs` to check the collection, then run the regression and browser checks below. Keep the story IDs and the token keys stable when editing the lexicon. Glosses use dictionary tones. The superscript on a token key distinguishes alternate readings and is stripped from the displayed text.
+
 ## Lantern Lane
 
 The welcome introduces chapters, Scroll, and Lantern Lane. Learners can explore Home, choose a lesson directly, or hear 你 and 好, combine them into 你好, and greet Lin at the street market. The guided setup presents name and companion selection before the first lesson. You can leave your name blank or study without a companion. Open **Course → Guided cards** for large character introductions, shape matching, and recall. Each chapter saves its own place. Desktop Scroll also offers Guided cards for the chapter you are studying. Choosing **I’m starting fresh** starts Chinese 1 at the market gate. Home leads with the current chapter and direct Scroll access. Open **Home → Lantern Lane** below the chapter to start or resume a conversation. Each stop teaches a few characters at a time, checks the meanings of the written forms, and rehearses the exchange before the independent conversation. The lesson remembers your exact step, including a pending answer. **Review the character lessons** reopens the preparation during a conversation or from its results.
