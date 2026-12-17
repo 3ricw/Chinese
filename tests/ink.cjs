@@ -35,6 +35,66 @@ assert(app.nodes.get('ink-page').innerHTML.includes('1 of 1'));
 run("speak=testSpeak;ChineseStories.returnToText()");
 assert.equal(run('rxDesk().ink.done.length'),0);
 assert.equal(run("rxDesk().ink.pos['rail-1']"),2);
+const shows=run('FM_CALLS');
+assert.equal(shows.length,6);
+run("ChineseStories.library('Radio')");
+assert.equal((app.html().match(/class="fm-tile"/g)||[]).length,6);
+snap('Midnight Radio');
+assert.equal(run("FM_CALLS.every(s=>s.lines.every(([l,e])=>e&&l.match(/[一-鿿¹]+/gu).every(w=>INK_LEXICON.has(w))))"),true);
+for(const script of ['simplified','traditional']){
+  run(`state.settings.script='${script}';rxDesk().ink.pinyin=true;rxDesk().ink.english=true`);
+  for(const [n,c] of shows.entries()){
+    assert.equal(c.lines.length,13);
+    assert.equal(new Set(c.ends).size,4);
+    run(`ChineseStories.tune(${n})`);
+    for(let a=0;a<=1;a++)for(let b=0;b<=1;b++){
+      run('ChineseStories.rewind(-1)');
+      assert(app.html().includes('class="fm-send"'));
+      run(`ChineseStories.respond(${n},0,${a+1});ChineseStories.respond(${n},0,${a+1})`);
+      assert.equal(run(`rxDesk().ink.fm.paths[${n}].length`),1);
+      snap('Reply '+n+a+b+script);
+      run(`ChineseStories.respond(${n},1,${5+2*a+b})`);
+      assert(app.html().includes(c.ends[2*a+b]));
+      assert(!app.html().includes('¹</ruby>'));
+      assert.equal((app.html().match(/class="fm-exchange"/g)||[]).length,5);
+      snap('Tape '+n+a+b+script);
+    }
+    run('ChineseStories.rewind(-2);ChineseStories.rewind(0)');
+    assert.equal(run(`rxDesk().ink.fm.paths[${n}].join('')`),'00');
+  }
+}
+assert.equal(run("rxDesk().ink.fm.tapes.join(',')"),'15,15,15,15,15,15');
+run("ChineseStories.library('Radio')");
+assert(app.html().includes('Daybreak'));
+run("let dawnCount=0;speak=(v,rate,callbacks)=>{dawnCount++;callbacks.onEnd();return true};ChineseStories.signOff();speak=testSpeak");
+assert.equal(run("dawnCount"),8);
+snap('Sign-off');
+run("ChineseStories.tune(0);speak=(v,rate,callbacks)=>{callbacks.onError();return false};ChineseStories.pref('listening')");
+assert.equal(app.nodes.get('fm-text').hidden,false);
+run("speak=testSpeak;ChineseStories.pref('listening');ChineseStories.rewind(-1);ChineseStories.respond(0,0,1);ChineseStories.fmWord('书店','fm-1',0);ChineseStories.saveWord('书店',0,{},'fm-1');closeModal();ChineseStories.library('My words')");
+assert(app.html().includes('The Yellow Umbrella'));
+run('ChineseStories.drill();ChineseStories.answer(0);ChineseStories.next();ChineseStories.earTraining(true);ChineseStories.answer(0);ChineseStories.next();ChineseStories.contextRound()');
+const context=()=>app.nodes.get('ink-page').innerHTML;
+assert(context().includes('fm-blank'));
+assert(!context().includes('The Yellow Umbrella'));
+const correctWord=()=>[...context().matchAll(/onclick="ChineseStories.answer\((\d)\)">([^<]*)</g)].find(m=>m[2]==='書店')[1];
+run(`ChineseStories.answer(${correctWord()})`);
+assert.equal(run('rxDesk().ink.schedule["书店"][1]'),1);
+assert(context().includes('<mark>書店</mark>'));
+run('ChineseStories.next();ChineseStories.contextRound()');
+run(`ChineseStories.answer(${(Number(correctWord())+1)%3});ChineseStories.next();ChineseStories.retry()`);
+run(`ChineseStories.answer(${correctWord()});ChineseStories.next()`);
+assert.equal(run('rxDesk().ink.schedule["书店"][1]'),0);
+assert.equal(run('Object.keys(state.cards).length'),0);
+const radioSnapshot=boot({[key]:app.storage.get(key)});
+assert.equal(radioSnapshot.run("rxDesk().ink.fm.paths[0].join('')"),'0');
+assert.equal(radioSnapshot.run("rxDesk().ink.saved[0][1]"),'fm-1');
+assert.equal(radioSnapshot.run("rxDesk().ink.schedule['书店'][1]"),0);
+run("ChineseStories.library('My words');ChineseStories.saveWord('书店');ChineseStories.open('rail-1');ChineseStories.contextRound(true)");
+assert(context().includes('fm-blank'));
+assert.equal(run('Object.keys(rxDesk().ink.schedule).length'),0);
+run("ChineseStories.returnToText();ChineseStories.library('Stories',true)");
+
 for(const story of stories){
   const {id,lines,check}=story;
   assert.equal(check.length,2);
@@ -84,4 +144,4 @@ run('resetProgress()');assert.equal(run("rxDesk().ink?.done.length||0"),0);
 assert.deepEqual(app.errors,[]);
 fs.mkdirSync(path.join(__dirname,'results'),{recursive:true});
 fs.writeFileSync(path.join(__dirname,'results','ink-views.json'),JSON.stringify(views));
-console.log('PASS: 81 stories, 162 evidence checks, both scripts, word practice, progress, reset and course reader');
+console.log('PASS: 24 radio endings, context reviews, 81 stories, 162 evidence checks, both scripts, word practice, progress, reset and course reader');

@@ -2,11 +2,20 @@
 
 [Open Eric’s Chinese](https://3ricw.github.io/Chinese/).
 
+## Midnight Radio · December 2026
+
+Select **Midnight Radio** on Home or in the Reading room. **Take a call** opens a fictional conversation. **All calls** shows the station dial and your collection. Choose two replies per call, revisit recorded endings or use **Undo reply** to try a different path. Find one ending with each of the six callers for a bonus broadcast.
+
+- Tap **Listen** for Mandarin playback or the speaker next to a reply to hear it before answering. **Listen first** hides the caller’s text until you reveal it. If speech fails, the transcript appears. The app uses your device’s speech synthesis and never needs microphone access.
+- Tap words in a transcript to hear them or save them in **My words**. Tap **In context** to recover up to five missing words. When possible, a new sentence from a different story illustrates each word. Story results also offer a practice round.
+- Saved-word reviews advance after correct answers at intervals of 1, 3, 7, 14 and 30 days. A miss returns in 10 minutes. Immediate retries and early correct answers leave the due date unchanged. Course grades and character mastery stay separate.
+- Backup data under `readingDesk.ink` now includes the selected series, six call paths, collected endings and the review schedule. Previously saved stories use their original IDs.
+
 ## Reading room · December 2026
 
 Open **Read** or choose a cover on Home. The 81 illustrated stories span four difficulty levels and 18 scenes. **Course texts** opens the existing 76 readings across Chinese 1 and Chinese 2. On phones, **Tools → Open Arcade** opens games.
 
-- Choose **Board the train** on Home to follow a nine-episode mystery. **View route** opens the itinerary and your ticket. Collect one character per episode by answering both questions correctly. You can read episodes in any order.
+- Select **The Night Train** on Home, then **Board the train** to follow a nine-episode mystery. **View route** opens the itinerary and your ticket. Collect one character per episode by answering both questions correctly. You can read episodes in any order.
 - **Listen & match** plays five words from a passage or up to ten from **My words**. Choose the written form, then see the word back in its sentence. Speech uses the device’s Mandarin voice. A meaning hint opens if speech fails. Missed words repeat on retry.
 - Use the line markers above a passage to jump to a sentence. The last line you selected is saved.
 - Search by Chinese, English or pinyin. Bookmark a story, filter unread stories or choose **Surprise me**.
