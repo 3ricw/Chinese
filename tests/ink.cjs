@@ -46,7 +46,16 @@ assert.equal(run("rxDesk().ink.pos['rail-1']"),2);
 run("const testSpeak=speak;let uttered=[];speak=(word,rate,callbacks)=>{uttered.push(word);callbacks.onError();return false};ChineseStories.earTraining()");
 for(let i=0;i<5;i++){
   const html=app.nodes.get('ink-page').innerHTML;
-  const options=[...html.matchAll(/onclick="ChineseStories.answer\(\d\)">([^<]*)</g)].map(m=>m[1]);
+  for(const [query,artist] of [['Jay Chou',''],['周杰伦',''],['晴天','Jay Chou'],['Trying','Someone'],['Someone','Someone'],['泡沫','']]){
+  const terms=run('SongRoom.searchTerms('+JSON.stringify(query)+',SongRoom.queryPlan('+JSON.stringify(query)+',null,'+JSON.stringify(artist)+'))');
+  assert(terms.length>0);
+  for(const term of terms){
+    const params=new URLSearchParams(term);
+    assert(params.get('q')||params.get('track_name'),term);
+    if(query==='Jay Chou'||query==='周杰伦')assert(params.get('q'),term);
+  }
+}
+const options=[...html.matchAll(/onclick="ChineseStories.answer\(\d\)">([^<]*)</g)].map(m=>m[1]);
   assert.equal(new Set(options).size,3);
   assert.equal(app.nodes.get('rail-gloss').open,true);
   const answer=options.indexOf(run('uttered.at(-1)'));
@@ -211,6 +220,15 @@ for(const [title,artist,id,old] of [['遇見','孫燕姿','m4nu_F_9dWU','vf5aWy6
   assert.equal(music('validate',{tracks:[{kind:'yt',title,video:old,from:false,body:'月亮'}]}).tracks[0].video,old);
 }
 for(const tag of [' (Cover)',' (Live)','【钢琴版】',' [混音]',' (翻唱)',' (Sped Up)',' - Karaoke',' - Remix',' (原唱 周杰倫)'])assert(!music('recording',{trackName:'晴天'+tag,artistName:'周杰倫'}));
+for(const [query,artist] of [['Jay Chou',''],['周杰伦',''],['晴天','Jay Chou'],['Trying','Someone'],['Someone','Someone'],['泡沫','']]){
+  const terms=run('SongRoom.searchTerms('+JSON.stringify(query)+',SongRoom.queryPlan('+JSON.stringify(query)+',null,'+JSON.stringify(artist)+'))');
+  assert(terms.length>0);
+  for(const term of terms){
+    const params=new URLSearchParams(term);
+    assert(params.get('q')||params.get('track_name'),term);
+    if(query==='Jay Chou'||query==='周杰伦')assert(params.get('q'),term);
+  }
+}
 const options=[
   {trackName:'晴天',artistName:'Other',syncedLyrics:'[00:01]太阳'},
   {trackName:'晴天 (Live)',artistName:'周杰伦',syncedLyrics:'[00:02]月亮'},

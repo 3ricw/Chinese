@@ -129,10 +129,11 @@ def check_songs(page, engine, artifacts, label):
             seekTo(pos){this.pos=pos} destroy(){this.dead=true}
         }};
         window.savedFetch=window.fetch;
+        window.musicRequests=[];
         window.fetch=(url,opts)=>String(url).startsWith('https://lrclib.net/api/search?')
-            ?Promise.resolve({ok:true,status:200,json:async()=>[{trackName:'晴天',artistName:'周杰倫',
+            ?(window.musicRequests.push(url),Promise.resolve({ok:true,status:200,json:async()=>[{trackName:'晴天',artistName:'周杰倫',
               syncedLyrics:['[00:00]我爱你','[00:05]月亮'].join(String.fromCharCode(10))},
-              {trackName:'Test',artistName:'Artist',syncedLyrics:'[00:01]月亮'}]})
+              {trackName:'Test',artistName:'Artist',syncedLyrics:'[00:01]月亮'}]}))
             :window.savedFetch(url,opts);
     }""")
     expect(page.locator('#song-body')).to_be_hidden()
@@ -177,6 +178,10 @@ def check_songs(page, engine, artifacts, label):
     assert page.evaluate("testYT.id==='abcdefghijk'")
     page.evaluate("navigate('home')")
     page.locator('.song-promo button').first.click()
+    page.locator('#song-title').fill('Jay Chou')
+    page.locator('#song-go').click()
+    expect(page.locator('#song-results .mix-open')).to_have_count(1)
+    assert page.evaluate("!!new URL(musicRequests[musicRequests.length-1]).searchParams.get('q')")
     page.locator('#song-title').fill('晴天')
     page.locator('#mix-artist-toggle').click()
     page.locator('#mix-artist').fill('Jay Chou')
