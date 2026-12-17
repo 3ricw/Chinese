@@ -488,9 +488,20 @@ def run(engine, url, artifacts):
                 page.get_by_role('button',name='Show translation').click()
                 expect(page.locator('.ln-bubble')).to_contain_text('Which book')
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
-                for dest in ['learn','review','tools','common','read','write','settings','arcade','home']:
+                for dest in ['learn','review','tools','common','read','write','settings','arcade','stats','home']:
                     page.evaluate("dest=>navigate(dest)",dest)
                     assert page.locator('#view').inner_text().strip(),dest
+                    if dest=='stats':
+                        for section in ['Activity','Chapters','Awards','Overview']:
+                            button=page.locator('.progress-switch').get_by_role('button',name=section)
+                            button.click()
+                            expect(button).to_have_attribute('aria-pressed','true')
+                            expect(page.locator('#progress-'+section.lower())).to_be_visible()
+                            assert page.locator('.progress-section:visible').count()==1
+                    if dest=='arcade':
+                        page.locator('.bx-arcade-layout .pane-more summary').click()
+                        expect(page.locator('#bx-quests')).to_be_visible()
+                        page.locator('.bx-arcade-layout .pane-more summary').click()
                     if width in (390,1280):
                         page.wait_for_timeout(330)
                         bounds=page.evaluate('''() => {

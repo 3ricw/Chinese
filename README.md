@@ -7,6 +7,7 @@
 - On phones, Lyric Room uses the full screen. Tap the house to return Home or the back arrow to return to the song list. The lyrics scroll separately. Turn off **Follow** to browse at your own pace.
 - On wide screens the player sits beside the lyrics. The controls and the active line adjust when you rotate your phone or resize the window.
 - Home puts the next lesson first. Open a section below the shortcuts for extra practice. Course, Reading and Dictionary keep their controls above the lists. Expanded panels, long passages and larger text can still scroll.
+- **Your progress** opens an overview with separate Activity, Chapters and Awards views. In Arcade, open **Daily quests** for the full list. On very short screens, switch courses on the Course tab.
 - The browser checks exercise long timed lyrics, rotation and small screens with a simulated YouTube player. They also play the included audio file.
 
 ## In-app playback and lyric flashcards · December 2026
