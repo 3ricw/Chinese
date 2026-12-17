@@ -59,6 +59,7 @@ for view in views:
  if p.stack:p.errors.append('unclosed '+','.join(p.stack))
  if re.search(r'\b(?:undefined|NaN)\b',re.sub('<[^>]*>','',view['html'])):p.errors.append('undefined/NaN text')
  if re.search(r'(?:Chapter|Lesson|Ch\.) c2-',view['html']):p.errors.append('internal lesson ID in label')
+ if re.search(r'\$\{[^}]+\}',re.sub('<[^>]*>','',view['html'])):p.errors.append('unrendered placeholder')
  if p.errors:failures.append({'name':view['name'],'errors':p.errors})
 (root/'handlers.json').write_text(json.dumps(sorted(handlers)))
 (root/'structure.json').write_text(json.dumps({'views':len(views),'handlers':len(handlers),'failed':len(failures),'failures':failures},indent=2))

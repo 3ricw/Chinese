@@ -201,12 +201,51 @@ assert(app.nodes.get('song-body').value.includes('[00:04.230]'));
 const restoredMusic=boot({[key]:app.storage.get(key)});
 assert.equal(restoredMusic.run('rxDesk().ink.music.words[0][3]'),'晚风吹过车窗');
 assert.equal(restoredMusic.run('rxDesk().ink.music.tracks.length'),1);
+assert.equal(music('playlistURL','https://music.youtube.com/watch?v=abcdefghijk&list=PL12345678&si=ignore').id,'PL12345678');
+assert.equal(music('playlistURL','https://open.spotify.com/intl-us/playlist/37i9dQZF1DXcBWIGoYBM5M?si=test').kind,'spotify');
+for(const x of ['https://youtube.com.evil.example/watch?list=PLabcdefghijk','https://open.spotify.com/track/37i9dQZF1DXcBWIGoYBM5M','https://youtu.be/x?list=%22script%22','https://x@youtube.com/?list=PL123456789','javascript:alert(1)'])assert(!music('playlistURL',x));
+for(const [title,artist,id,old] of [['遇見','孫燕姿','m4nu_F_9dWU','vf5aWy6BaYM'],['以後別做朋友','Eric Chou','Ew4VvF0DPMc','aDqmZ2u8DxE'],['年少有为','李荣浩','Dnj5Tcpev0Q','CdkKTiHdIMk']]){
+  const c=music('recording',{trackName:title,artistName:artist});
+  assert.equal(c.ids[0],id);assert(!c.ids.includes(old));
+  assert.equal(music('validate',{tracks:[{kind:'yt',title,video:old,from:true,body:'月亮'}]}).tracks[0].video,id);
+  assert.equal(music('validate',{tracks:[{kind:'yt',title,video:old,from:false,body:'月亮'}]}).tracks[0].video,old);
+}
+for(const tag of [' (Cover)',' (Live)','【钢琴版】',' [混音]',' (翻唱)',' (Sped Up)',' - Karaoke',' - Remix',' (原唱 周杰倫)'])assert(!music('recording',{trackName:'晴天'+tag,artistName:'周杰倫'}));
+const options=[
+  {trackName:'晴天',artistName:'Other',syncedLyrics:'[00:01]太阳'},
+  {trackName:'晴天 (Live)',artistName:'周杰伦',syncedLyrics:'[00:02]月亮'},
+  {trackName:'晴天',artistName:'周杰倫',plainLyrics:'下雨'}
+];
+for(const q of ['Jay Chou','晴天 周杰伦','Zhou Jie Lun Qing Tian']){
+  const found=run(`(()=>{const p=SongRoom.queryPlan('${q}');return SongRoom.rank(${JSON.stringify(options)},'${q}',p.target,p)})()`);
+  assert.equal(found.length,2,q);assert.equal(found[0].artistName,'周杰倫');
+  assert.equal(found[1].label,'Live');assert(!found[1].recording);
+}
+const many=Array.from({length:75},(_,i)=>({title:'Title '+i,kind:'clock',body:'我'}));
+const v=music('validate',{tracks:many,lists:[{kind:'mine',name:'Test',ids:['t1','t1','t61']},{kind:'yt',name:'broken',id:'<svg>'}]});
+assert.equal(v.tracks.length,60);assert.equal(new Set(v.tracks.map(t=>t.id)).size,60);assert.equal(v.lists.length,1);assert.equal(v.lists[0].ids.length,1);
+run("SongRoom.panel('saved');SongRoom.load(0);SongRoom.membership();$('mix-new-name').value='Practice';SongRoom.createAndAdd()");
+assert.equal(run("rxDesk().ink.music.lists[0].ids[0]===rxDesk().ink.music.tracks[0].id"),true);
+run("SongRoom.home();SongRoom.kind('clock');$('song-name').value='second';$('song-body').value='月亮';SongRoom.open();SongRoom.storeSong();SongRoom.include(0,{checked:true},0);SongRoom.showList(0);SongRoom.load(1);SongRoom.nextSong(1)");
+assert(app.html().includes('second'));
+run("SongRoom.panel('lists');SongRoom.newList('https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=secret');$('mix-name').value='Weekend';SongRoom.addList()");
+assert(!run("JSON.stringify(rxDesk().ink.music)").includes('secret'));
+const musicReload=boot({[key]:app.storage.get(key)});
+assert.equal(musicReload.run('rxDesk().ink.music.lists[1].ids.length'),2);
+assert.equal(musicReload.run('rxDesk().ink.music.lists[0].kind'),'spotify');
+run("SongRoom.panel('saved');SongRoom.remove(0)");
+assert.equal(run('rxDesk().ink.music.lists[1].ids.length'),1);
+run("SongRoom.home();SongRoom.kind('yt');$('song-name').value='Moon <3';$('song-video').value='abcdefghijk';$('song-body').value='月亮';SongRoom.open()");
+assert(app.html().includes('Moon &lt;3'));assert(!app.html().includes('${esc('));snap('YouTube title');
+run('SongRoom.home()');
 run("SongRoom.home();SongRoom.kind('clock');$('song-body').value='我爱你\\n月亮';SongRoom.open();SongRoom.stamp();SongRoom.undo()");
 assert(app.nodes.get('song-tools').textContent.includes('Mark line 1'));
 run("ChineseStories.library('My words')");
 assert(app.html().includes('Lyric words'));
 run("SongRoom.fromBank();SongRoom.practice(true);SongRoom.answer(0);SongRoom.next()");
 assert(app.nodes.get('song-bank').innerHTML.includes('correct'));
+run("navigate('home');openQuickLookup();updateQuickLookup('playlist');rxChooseFind(rxFindTurn,rxFindRows.findIndex(r=>r.key==='lists'))");
+assert(app.html().includes('mix-lists'));snap('Playlists');
 run('resetProgress()');
 assert.equal(run('rxDesk().ink?.music?.words.length||0'),0);
 assert.deepEqual(app.errors,[]);

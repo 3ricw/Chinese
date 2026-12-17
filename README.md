@@ -2,9 +2,21 @@
 
 [Open Eric’s Chinese](https://3ricw.github.io/Chinese/).
 
+## Save songs and make playlists · December 2026
+
+On Home, choose **Lyric Room**. Use **Search**, **My songs** or **Playlists**. You can also enter “music”, “songs” or “playlist” in Quick find.
+
+- Choose **Save song** on a result or above the player. **My songs** keeps the song, lyrics, timestamps and playback source in this browser. Saved songs have a shortcut on Home. Adjust the timing on a saved song and choose **Update song** to keep the new settings.
+- Select **+ Add to playlist** on a saved song. Check an existing list or name a new one and press **Create**. In **Playlists**, choose a list, then **Edit songs** to change its contents. During practice, use **Previous** or **Next** to change songs. Removing a list leaves saved songs intact.
+- To add a playlist link, paste it into Search and choose **Add**, or use **Playlists → + New**. Give the link a recognizable name and select **Save playlist**. Tracking parameters are discarded. Saved links and personal playlists are included in progress backups.
+- **YouTube** and **YouTube Music** links with a playlist ID use the [YouTube playlist player](https://developers.google.com/youtube/iframe_api_reference). Select **Learn this song** on the current video. For a recognized recording, the app opens the saved song or looks up the lyrics. Otherwise enter its title to find lyrics for that exact video. Embedding depends on access, region and the uploader. Open the original playlist on YouTube if unavailable.
+- **Spotify** links are saved shortcuts. They open the original playlist in Spotify. Use the full open.spotify.com playlist URL. The app does not read the account, copy the track list or sync Spotify playback.
+- For a specific singer, enter a title and choose **+ Artist**. Recognized artist aliases work in simplified and traditional Chinese, pinyin and English. Results marked as covers, live performances, instrumentals or remixes have their own **Other versions** section. Incorrect or incomplete source metadata can still cause mismatches.
+- Corrected three automatic recording matches for 遇见, 以后别做朋友 and 年少有为. Older automatic saves using the replaced video IDs are repaired when loaded.
+
 ## Search for a song · December 2026
 
-Choose **Lyric Room** on Home or in the reading library. Type a title or artist and press **Search**. Tap a result to open the lyrics immediately. **Synced** means the lines have timestamps. **Text** means you can read and tap words at your own pace. Back returns to your results.
+Choose **Lyric Room** on Home or in the reading library. Type a title or artist and press **Search**. Tap a result to open the lyrics immediately. **Timed** means the lines have timestamps. **Text** means you can read and tap words at your own pace. Back returns to your results.
 
 - The suggested songs below the search box are shortcuts. For example, try **晴天** or type **qing tian**. A shortcut opens the best matching recording when lyrics are available. The local suggestions recognize simplified and traditional characters, pinyin and selected English names.
 - The app matches 77 songs by title and artist to specific YouTube recordings. Press play in the embedded player. Where available, a second recording is tried if the first embed fails. Some videos restrict playback. A music video can start later than the studio track.
@@ -12,9 +24,9 @@ Choose **Lyric Room** on Home or in the reading library. Type a title or artist 
 - **Try 窗外** opens a 50-second original instrumental with eight timed Mandarin lines and optional English translations. Press play in the audio controls. The first line starts five seconds in.
 - Expand **Use a specific video, file or your own lyrics** only if needed. Choose a YouTube link or a local recording, enter the song name and select **Find lyrics for this song**. Picking a result uses your chosen player. Alternatively import UTF-8 TXT or LRC, or paste text you have permission to use. A saved local recording needs to be reselected when reopening it. Audio stays on the device.
 - Suggestions are generated locally as you type. Searching or tapping a suggestion sends title or artist queries to [LRCLIB](https://lrclib.net/docs). For a recognized title the app can try alternate spellings. Opening a matched video loads the [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference). Availability and timing depend on the provider and recording.
-- With plain text, mark each line as it begins. Undo the last mark if needed. With timed lyrics, move the text earlier or later in half-second steps. **Follow** restores auto-scrolling. Tap a timestamp to replay from that line on YouTube or device audio. **Loop line** repeats up to the next timestamp.
+- With plain text, open **Add timing** to mark each line as it begins. Undo the last mark if needed. With timed lyrics, open **Timing & loop** to move the text earlier or later in half-second steps. **Follow** restores auto-scrolling. Tap a timestamp to replay from that line on YouTube or device audio. **Loop line** repeats up to the next timestamp.
 - Tap a Chinese word to see pinyin and a definition when available. **Hear** uses the device’s speech voices. **Save word** adds the word, line and song title to **My words → Lyric words**. Use **Quiz** in a song or **Practice** in the word list to fill in missing lyrics.
-- **Save song on this device** keeps up to ten songs in this browser, including lyrics, timing, title and YouTube ID when applicable. The limit is 400 lines, 260 characters per line and 16,000 characters per song including timestamps. Up to 300 lyric words, saved songs and the pinyin setting are included in progress backups under `readingDesk.ink.music`. Backups can contain personal text and song titles.
+- **Save song** keeps up to 60 songs and **Playlists** keeps up to 30 lists in this browser, including lyrics, timing, title and YouTube ID when applicable. The limit is 400 lines, 260 characters per line and 16,000 characters per song including timestamps. Up to 300 lyric words, saved songs and the pinyin setting are included in progress backups under `readingDesk.ink.music`. Backups can contain personal text and song titles.
 
 Word matching prefers the longest known phrase from course, story and additional music vocabulary. Individual character readings and glosses draw on an adapted subset of [Unicode Unihan 15.1](assets/music-characters-d432bb55abc5.json) with its license and notice included. Segmentation and pronunciation can be ambiguous. English translations for whole lines are supplied only for 窗外. No commercial song lyrics or recordings are bundled.
 
