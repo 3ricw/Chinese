@@ -2,6 +2,13 @@
 
 [Open Eric’s Chinese](https://3ricw.github.io/Chinese/).
 
+## Screen layout · December 2026
+
+- On phones, Lyric Room uses the full screen. Tap the house to return Home or the back arrow to return to the song list. The lyrics scroll separately. Turn off **Follow** to browse at your own pace.
+- On wide screens the player sits beside the lyrics. The controls and the active line adjust when you rotate your phone or resize the window.
+- Home puts the next lesson first. Open a section below the shortcuts for extra practice. Course, Reading and Dictionary keep their controls above the lists. Expanded panels, long passages and larger text can still scroll.
+- The browser checks exercise long timed lyrics, rotation and small screens with a simulated YouTube player. They also play the included audio file.
+
 ## In-app playback and lyric flashcards · December 2026
 
 1. On Home, open **Lyric Room**. Choose a song under **Play here**, or expand **Browse all 85 recordings** and pick an artist. For Eric Chou’s 永不失聯的愛, choose **Demo** for the [original concept recording](https://www.youtube.com/watch?v=VVMvzBcSgrc) or **Unbreakable Love** for the [studio recording](https://www.youtube.com/watch?v=ewU4mcWplxQ).

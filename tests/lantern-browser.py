@@ -82,6 +82,45 @@ def check_pinyin_choices(page):
         page.evaluate("mode=>{state.settings.theme=mode;theme()}", original)
 
 
+def check_player_fit(page, artifacts, label):
+    original = page.viewport_size
+    sizes = ([(430, 932), (390, 844), (320, 568), (844, 390)]
+             if original['width'] < 600 else [(1280, 720), (1440, 900)])
+    for w,h in sizes:
+        page.set_viewport_size(dict(width=w,height=h))
+        page.wait_for_function("w=>Math.abs(innerWidth-w)<=1", arg=w)
+        page.wait_for_timeout(350)
+        metrics = page.evaluate("""() => {
+          const pane = document.querySelector('#view');
+          const list = document.querySelector('#song-lines');
+          const player = document.querySelector('#video-frame');
+          const controls = ['#song-player .rail-reader-nav','#song-store','#video-frame',
+            '.song-page .reading-switch','#song-cards','#song-follow','#song-lines'];
+          const clipped = controls.filter(sel=>{
+            const b=document.querySelector(sel).getBoundingClientRect();
+            return b.width < 1 || b.height < 1 || b.top < -2 || b.left < -2 ||
+              b.bottom > innerHeight+2 || b.right > innerWidth+2;
+          });
+          const top = player.getBoundingClientRect().top;
+          const doc = document.scrollingElement;
+          const pos = list.scrollTop;
+          list.scrollTop = list.scrollHeight;
+          const moved = list.scrollTop > pos && top === player.getBoundingClientRect().top;
+          list.scrollTop = pos;
+          return {clipped,moved, rows:list.clientHeight, video:player.clientHeight,
+            page:[doc.scrollWidth-innerWidth,doc.scrollHeight-innerHeight],
+            overflow:pane.scrollHeight-pane.clientHeight};
+        }""")
+        page.screenshot(path=artifacts/f'{label}-player-{w}.png')
+        assert not metrics['clipped'] and metrics['moved'], (w,h,metrics)
+        assert metrics['rows'] >= 62 and metrics['video'] >= 200, (w,h,metrics)
+        assert max(metrics['page']+[metrics['overflow']]) <= 2, (w,h,metrics)
+    page.set_viewport_size(original)
+    page.wait_for_timeout(350)
+    assert page.evaluate("testYT.pos===5 && testYT.state===1 && !testYT.dead")
+
+
+
 def check_songs(page, engine, artifacts, label):
     page.evaluate("navigate('home')")
     page.locator('.song-promo button').first.click()
@@ -166,7 +205,8 @@ def check_songs(page, engine, artifacts, label):
           ? new Promise(resolve=>window.releaseLyrics=()=>resolve({ok:true,status:200,json:async()=>[
             {trackName:'永不失联的爱',artistName:'Eric Chou',syncedLyrics:'[00:01]其他'},
             {trackName:'永不失联的爱 [原创概念版] - Unbreakable Love (demo)',artistName:'Eric Chou',
-            syncedLyrics:['[00:01]晚風','[00:04]發呆'].join(String.fromCharCode(10))}]}))
+            syncedLyrics:['[00:01]晚風','[00:04]發呆',
+              ...Array.from({length:24},(_,i)=>'[00:'+String(7+2*i).padStart(2,'0')+']'+(i%2?'發呆':'晚風'))].join(String.fromCharCode(10))}]}))
           :window.testFetch(url,opts);
     }''')
     page.locator('#play-shelf button').filter(has_text='Demo').first.click()
@@ -177,6 +217,7 @@ def check_songs(page, engine, artifacts, label):
     page.evaluate("testYT.pos=5;testYT.playVideo();releaseLyrics()")
     expect(page.locator('#song-line-1')).to_have_attribute('aria-current','true')
     assert page.evaluate("testYT.pos===5 && testYT.state===1")
+    check_player_fit(page, artifacts, label)
     page.locator('#song-simplified').click()
     page.locator('#song-cards').click()
     expect(page.locator('.lyric-face strong')).to_have_text('晚风')
@@ -398,6 +439,7 @@ def run(engine, url, artifacts):
                 page.reload()
                 page.wait_for_function("window.appBoot && appBoot.status()==='ready'")
                 expect(page.get_by_role('dialog')).to_have_count(0)
+                page.locator('#home-talk > summary').click()
                 page.locator('.ln-home-next .ln-button').click()
                 expect(page.locator('.ln-answer-line .ln-chip')).to_have_text('我')
                 page.get_by_role('button',name='Add 叫',exact=True).click()
@@ -449,6 +491,19 @@ def run(engine, url, artifacts):
                 for dest in ['learn','review','tools','common','read','write','settings','arcade','home']:
                     page.evaluate("dest=>navigate(dest)",dest)
                     assert page.locator('#view').inner_text().strip(),dest
+                    if width in (390,1280):
+                        page.wait_for_timeout(330)
+                        bounds=page.evaluate('''() => {
+                            const view=document.querySelector('#view'), box=view.getBoundingClientRect();
+                            const nav=document.querySelector('#mobile-nav');
+                            const edge=nav.offsetHeight?nav.getBoundingClientRect().top:innerHeight;
+                            return [document.documentElement.scrollHeight-innerHeight,box.bottom-edge,
+                                    document.documentElement.scrollWidth-innerWidth,view.scrollWidth-view.clientWidth];
+                        }''')
+                        assert max(bounds)<=2,(dest,bounds)
+                        if dest in ('learn','read'):
+                            sel='.course-roadmap' if dest=='learn' else '#ink-results'
+                            assert page.locator(sel).evaluate('e=>e.scrollHeight>e.clientHeight && e.clientHeight>=100'),dest
                 assert page.evaluate("state.profile.name==='Eric' && selectedCourseId==='chinese-2'")
                 if width==320:
                     duration=page.locator('.ln-lights i').first.evaluate("el=>getComputedStyle(el).animationDuration")
