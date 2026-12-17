@@ -266,6 +266,46 @@ run("navigate('home');openQuickLookup();updateQuickLookup('playlist');rxChooseFi
 assert(app.html().includes('mix-lists'));snap('Playlists');
 run('resetProgress()');
 assert.equal(run('rxDesk().ink?.music?.words.length||0'),0);
+// Both reading forms share one recording and one set of word boundaries.
+const fast=boot(),f=fast.run;
+f("laneWelcomeScript('traditional',laneToken);laneWelcomeNext(laneToken);laneWelcomeBegin(laneToken)");
+assert(f("currentView==='lane'&&laneSceneId==='gate'&&state.profile.setupDone&&state.settings.script==='traditional'"));
+f("laneLessonNext(laneToken);navigate('home')");
+assert.equal(f('rxNextAction().button'),'Resume lesson');
+assert.equal(f('rxNextAction().stage'),0);
+assert(fast.html().includes('aria-current="step"'));
+const reboot=boot(Object.fromEntries(fast.storage)),again=reboot.run;
+again("navigate('home')");
+assert.equal(again('state.settings.script'),'traditional');
+again(again('rxNextAction().action'));
+assert(again("currentView==='lane'&&laneData().lessons.gate.at===1"));
+assert.equal(f("LyricHan.to('🌙 聽著風，頭髮、發現、裡面、乾杯、皇后、著名、妳、音樂、牽著手，乾坤 3:07')"),
+  '🌙 听着风，头发、发现、里面、干杯、皇后、著名、你、音乐、牵着手，乾坤 3:07');
+assert.equal(f("LyricHan.to('头发、发现、皇后、后来、公里、里面、面包、见面、牵着手','traditional')"),
+  '頭髮、發現、皇后、後來、公里、裡面、麵包、見面、牽著手');
+assert.equal(f("LyricHan.to('🌙音乐裡的 ABC','original')"),'🌙音乐裡的 ABC');
+assert(f("SongRoom.searchTerms('远方的风',SongRoom.queryPlan('远方的风')).includes('q='+encodeURIComponent('遠方的風'))"));
+assert(f("SongRoom.rank([{artistName:'東風',trackName:'遠方的風',plainLyrics:'遠方'}],'远方的风',null,SongRoom.queryPlan('远方的风',null,'东风')).length===1"));
+const lyricHTML=()=>fast.nodes.get('song-lines').innerHTML;
+f("state.settings.script='simplified';ChineseStories.library('Music');SongRoom.kind('clock');$('song-name').value='電車';$('song-body').value='[00:02.50]頭髮與晚風\\n[00:07]🎶 牽著你的手\\n[00:12]头发';SongRoom.open();SongRoom.jump(1,false);SongRoom.storeSong()");
+assert(lyricHTML().includes('头发')&&lyricHTML().includes('牵着')&&lyricHTML().includes('zh-Hans'));
+f("SongRoom.details(0,0);SongRoom.saveWord();SongRoom.script('original')");
+assert(lyricHTML().includes('頭髮')&&lyricHTML().includes('头发'));
+assert.equal((lyricHTML().match(/data-saved="true"/g)||[]).length,2);
+assert(fast.nodes.get('song-word').innerHTML.includes('头发'));
+f("SongRoom.script('traditional');SongRoom.script('invalid')");
+assert(lyricHTML().includes('zh-Hant')&&!lyricHTML().includes('头发'));
+assert(lyricHTML().includes('id="song-line-1" aria-current="true"'));
+assert(f("state.settings.script==='simplified'&&rxDesk().ink.music.words.length===1&&rxDesk().ink.music.tracks[0].body.includes('[00:02.500]頭髮與晚風')"));
+f("SongRoom.edit()");
+assert(fast.nodes.get('song-body').value.includes('🎶 牽著你的手'));
+f("SongRoom.vocab()");
+assert(fast.html().includes('头发与晚风'));
+f("SongRoom.practice(true)");
+assert(fast.nodes.get('song-bank').innerHTML.includes('<mark>•••</mark>与晚风'));
+f("SongRoom.exitQuiz();state.settings.script='traditional';SongRoom.vocab();SongRoom.practice(true)");
+assert(fast.nodes.get('song-bank').innerHTML.includes('<mark>•••</mark>與晚風'));
+assert.deepEqual(fast.errors,[]);
 assert.deepEqual(app.errors,[]);
 fs.mkdirSync(path.join(__dirname,'results'),{recursive:true});
 fs.writeFileSync(path.join(__dirname,'results','ink-views.json'),JSON.stringify(views));

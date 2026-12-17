@@ -2,6 +2,16 @@
 
 [Open Eric’s Chinese](https://3ricw.github.io/Chinese/).
 
+## Reading lyrics in your script · December 2026
+
+Choose **Simplified 爱** or **Traditional 愛** on the welcome screen. You can change this later in Settings. For a quick start, build the greeting and select **Start first lesson**. To pick a different course, name or companion, use **Choose a starting point**. Home shows the next lesson, your current step and a button that resumes paused work. Songs and Daily Five are optional.
+
+- **Lyric Room** follows the character choice in Settings, including for previously saved songs. Use **Simplified**, **Traditional** or **Original** above the lyrics to change the current view without restarting the song. Opening another song uses your app preference again.
+- Tap a word to compare spellings. The in-song quiz uses the current view. **Lyric words** and its practice use your app preference. Saved songs keep the source lyrics and timing. **Edit lyrics** opens the source text.
+- Characters are converted locally, with no network call for conversion. The app uses phrase mappings for cases like 头发 → 頭髮 and 发现 → 發現. Names, dialect, word boundaries and ambiguous readings can still be wrong. Check **Original** when in doubt. Search can retry a title or artist in the other script.
+
+The lyric converter uses modified dictionaries from [OpenCC 1.1.9](https://github.com/BYVoid/OpenCC/tree/ver.1.1.9/data/dictionary) by BYVoid and OpenCC contributors, under the [Apache License 2.0](OPENCC-LICENSE.txt). The embedded tables use preferred variants, Taiwan character forms, compact phrase overrides and extra lyric-specific mappings. The converter keeps a one-to-one code point alignment between display forms and source text.
+
 ## Save songs and make playlists · December 2026
 
 On Home, choose **Lyric Room**. Use **Search**, **My songs** or **Playlists**. You can also enter “music”, “songs” or “playlist” in Quick find.
