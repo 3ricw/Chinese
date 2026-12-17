@@ -59,6 +59,68 @@ def check_pinyin_choices(page):
         page.evaluate("mode=>{state.settings.theme=mode;theme()}", original)
 
 
+def check_songs(page, engine, artifacts, label):
+    page.evaluate("navigate('home')")
+    page.locator('.song-promo button').first.click()
+    expect(page.locator('.song-play')).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    page.screenshot(path=artifacts/f'{label}-lyrics.png')
+    page.locator('.song-play').click()
+    expect(page.locator('.song-row')).to_have_count(8)
+    if engine.name == 'chromium' and page.evaluate("!!document.querySelector('audio#song-audio').canPlayType('audio/mpeg')"):
+        page.wait_for_function("document.getElementById('song-audio').readyState>=1")
+        page.evaluate("document.getElementById('song-audio').currentTime=6")
+        expect(page.locator('#song-line-0')).to_have_attribute('aria-current','true')
+    page.locator('.song-token').first.click()
+    expect(page.locator('#song-word')).to_contain_text('evening breeze')
+    page.locator('#song-save').click()
+    expect(page.locator('#song-save')).to_have_text('Remove')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    page.locator('.song-actions').get_by_role('button', name='Quiz').click()
+    page.locator('#song-test .ink-option').first.click()
+    expect(page.locator('#song-test [role=status]')).to_be_visible()
+    page.evaluate("SongRoom.home()")
+    page.locator('#song-clock').click()
+    page.locator('#song-body').fill('[00:00.00]我想你\n[00:05.00]我爱你')
+    page.locator('.song-open').click()
+    page.locator('.song-at').last.click()
+    expect(page.locator('#song-line-1')).to_have_attribute('aria-current','true')
+    page.locator('#song-store').click()
+    assert page.evaluate("rxDesk().ink.music.tracks.length===1 && rxDesk().ink.music.words[0][0]==='晚风'")
+    page.evaluate("SongRoom.home()")
+    # Controlled service responses so no media provider or search service receives CI requests.
+    page.evaluate("""() => {
+        window.YT={Player:class {
+            constructor(id,opts){window.testYT=this;this.pos=0;this.state=2;this.id=opts.videoId;
+                setTimeout(()=>opts.events.onReady({target:this}),0)}
+            getCurrentTime(){return this.pos} getPlayerState(){return this.state}
+            playVideo(){this.state=1} pauseVideo(){this.state=2}
+            seekTo(pos){this.pos=pos} destroy(){this.dead=true}
+        }};
+        window.savedFetch=window.fetch;
+        window.fetch=(url,opts)=>String(url).startsWith('https://lrclib.net/api/search?')
+            ?Promise.resolve({ok:true,status:200,json:async()=>[{trackName:'Test',artistName:'Artist',
+              syncedLyrics:['[00:00]我爱你','[00:05]月亮'].join(String.fromCharCode(10))}]})
+            :window.savedFetch(url,opts);
+    }""")
+    page.locator('#song-video').fill('https://youtu.be/abcdefghijk')
+    page.locator('#song-title').fill('Test')
+    page.locator('.song-search button').click()
+    page.locator('#song-results button').first.click()
+    page.locator('.song-open').click()
+    expect(page.locator('#song-status')).to_contain_text('Press play')
+    assert page.evaluate("testYT.id==='abcdefghijk'")
+    page.evaluate("testYT.pos=6;testYT.state=1")
+    expect(page.locator('#song-line-1')).to_have_attribute('aria-current','true')
+    page.locator('#song-line-1 .song-token').first.click()
+    assert page.evaluate('testYT.state===2')
+    page.locator('.song-at').first.click()
+    assert page.evaluate('testYT.state===1 && testYT.pos===0')
+    page.evaluate("navigate('home')")
+    assert page.evaluate('testYT.dead')
+    page.evaluate("window.fetch=window.savedFetch;delete window.YT;delete window.testYT;delete window.savedFetch")
+
+
 def run(engine, url, artifacts):
     artifacts.mkdir(parents=True, exist_ok=True)
     browser = engine.launch()
@@ -338,6 +400,7 @@ def run(engine, url, artifacts):
                 expect(page.locator('.ink-proof')).to_be_visible()
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                 if width in (390, 1280):
+                    check_songs(page,engine,artifacts,label)
                     for w,h in ([(430,932),(844,390)] if mobile else [(1440,900),(1920,1080)]):
                         page.set_viewport_size(dict(width=w,height=h))
                         page.evaluate("navigate('home')")

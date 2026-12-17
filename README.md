@@ -2,6 +2,20 @@
 
 [Open Eric’s Chinese](https://3ricw.github.io/Chinese/).
 
+## Lyric Room · December 2026
+
+Open **Lyric Room** from Home or the reading library. **Try 窗外** opens a 50-second original instrumental with eight timed Mandarin lines and optional English translations. Press play in the audio controls. The first line starts five seconds in.
+
+- **YouTube** accepts a video link, including YouTube Music links. Enter the title or artist, choose **Find lyrics**, pick a **Timed** result that matches the recording and choose **Open player**. Press play in the embedded video. Some rights holders disable embeds.
+- **Audio file** plays a recording from your device. Choose the file again when reopening a saved song. Audio stays local.
+- **Other app** gives you a stopwatch alongside lyrics. Start it with music playing elsewhere, or tap the timestamp of the line you hear. The app has no connection to Spotify or Apple Music playback. Pause, seek and restart the two separately.
+- Paste lyrics you have permission to use, import UTF-8 TXT or LRC, or search [LRCLIB](https://lrclib.net/). **Find lyrics** sends the search query to LRCLIB. Opening the YouTube player loads the [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference) and the selected video. No streaming account credentials are requested. The demo and dictionary load from this site.
+- With plain text, mark each line as it begins. Undo the last mark if needed. With timed lyrics, move the text earlier or later in half-second steps. **Follow** restores auto-scrolling. Tap a timestamp to replay from that line on YouTube or device audio. **Loop line** repeats up to the next timestamp.
+- Tap a Chinese word to see pinyin and a definition when available. **Hear** uses the device’s speech voices. **Save word** adds the word, line and song title to **My words → Lyric words**. Use **Quiz** in a song or **Practice** in the word list to fill in missing lyrics.
+- **Save song on this device** keeps up to ten songs in this browser, including lyrics, timing, title and YouTube ID when applicable. The limit is 400 lines, 260 characters per line and 16,000 characters per song including timestamps. Up to 300 lyric words, saved songs and the pinyin setting are included in progress backups under `readingDesk.ink.music`. Backups can contain personal text and song titles.
+
+Word matching prefers the longest known phrase from course, story and additional music vocabulary. Individual character readings and glosses draw on an adapted subset of [Unicode Unihan 15.1](assets/music-characters-d432bb55abc5.json) with its license and notice included. Segmentation and pronunciation can be ambiguous. English translations for whole lines are supplied only for 窗外. No commercial song lyrics or recordings are bundled.
+
 ## Daily Five and responsive reading · December 2026
 
 Home pairs the daily challenge with the current course, a reading shortcut and **My words**. Both series open directly below them. Wide windows put the lesson and reading shortcuts beside the challenge. Narrow screens stack them.
