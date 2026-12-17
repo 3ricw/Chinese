@@ -46,6 +46,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, re, time
+          from http.client import HTTPException
           from concurrent.futures import ThreadPoolExecutor
           from pathlib import Path
           from urllib.error import URLError
@@ -58,19 +59,33 @@ jobs:
                   with urlopen(f'{site}?release={sha}&check={attempt}', timeout=10) as response:
                       if response.read() == expected:
                           break
-              except (TimeoutError, URLError):
+              except (OSError, URLError, HTTPException):
                   pass
               time.sleep(10)
           else:
-              raise SystemExit('The published entry point did not match the release commit.')
+              print('::error::Published index.html differs from the release or is unreachable.')
+              raise SystemExit(1)
           assets = set(re.findall(r'(?:src|href)="(assets/[^"]+)"', expected.decode()))
           for css in (Path(p) for p in tuple(assets) if p.endswith('.css')):
               assets.update((css.parent / f).as_posix() for f in re.findall(r'url\("(lantern-[^"]+\.webp)"\)', css.read_text()))
+          for script in (Path(p) for p in tuple(assets) if p.startswith('assets/ink-') and p.endswith('.js')):
+              assets.update(re.findall(r'assets/music-[a-z]+-[a-f0-9]+\.(?:json|mp3)', script.read_text()))
           def verify(path):
-              with urlopen(site + path, timeout=15) as response:
-                  if response.read() != Path(path).read_bytes():
-                      raise ValueError(f'Published asset differs: {path}')
-          with ThreadPoolExecutor(max_workers=6) as pool:
+              expected_bytes = Path(path).read_bytes()
+              # Pages can start serving the index before every edge has its new assets.
+              for attempt in range(5):
+                  try:
+                      with urlopen(site + path, timeout=15) as response:
+                          if response.read() == expected_bytes:
+                              return
+                          reason = 'content differs'
+                  except (OSError, URLError, HTTPException) as exc:
+                      reason = str(exc)
+                  if attempt < 4:
+                      time.sleep(2 ** (attempt + 1))
+              print(f'::error::Could not verify {path} after 5 attempts ({reason})')
+              raise SystemExit(1)
+          with ThreadPoolExecutor(max_workers=4) as pool:
               list(pool.map(verify, sorted(assets)))
           print(f'GitHub Pages serves {sha}, including all {len(assets)} verified assets.')
           PY
