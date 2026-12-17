@@ -536,8 +536,18 @@ def run(engine, url, artifacts):
                         page.set_viewport_size(dict(width=w,height=h))
                         page.evaluate("navigate('home')")
                         expect(page.locator('.peak-go')).to_be_visible()
-                        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
-                        assert page.locator('.peak-go').bounding_box()['height']>=44
+                        # Measure the rotated layout once the viewport and fonts have settled.
+                        page.wait_for_function("w=>Math.abs(innerWidth-w)<=1",arg=w)
+                        page.evaluate('''async () => {
+                            await document.fonts.ready;
+                            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+                        }''')
+                        size=page.evaluate('''() => ({
+                            width:innerWidth, content:document.documentElement.scrollWidth,
+                            target:document.querySelector('.peak-go').getBoundingClientRect().height
+                        })''')
+                        assert size['content']<=size['width']+1, (w,h,size)
+                        assert size['target']>=44, (w,h,size)
                         page.screenshot(path=artifacts/f'{label}-today-{w}.png')
                         page.locator('.quick-read').click()
                         expect(page.locator('.ink-reader')).to_be_visible()
@@ -547,7 +557,8 @@ def run(engine, url, artifacts):
                 print(f'PASS {label}: onboarding, answer correction, tiles, pairs, resume, stamp, route, both courses, stories and saved words',flush=True)
             except Exception as error:
                 state=page.evaluate("({view:typeof currentView==='string'?currentView:null,scene:typeof laneSceneId==='string'?laneSceneId:null,heading:document.querySelector('#view h1')?.textContent,body:document.body.innerText.slice(-400)})")
-                detail=(str(error)+' '+str(state)+' '+str(errors))[:2200].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+                import traceback
+                detail=(str(traceback.extract_tb(error.__traceback__)[-1])+' '+str(error)+' '+str(state)+' '+str(errors))[:2200].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
                 print(f'::error::{label} {detail}',flush=True)
                 page.screenshot(path=artifacts/f'{label}-failure.png')
                 print('Page state',page.evaluate("({view:typeof currentView==='string'?currentView:null,step:typeof onboardingStep==='string'?onboardingStep:null, visible:document.body.innerText.slice(-800)})"),errors,missing,flush=True)
