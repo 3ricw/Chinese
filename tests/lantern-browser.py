@@ -252,6 +252,21 @@ def run(engine, url, artifacts):
                 page.evaluate("navigate('home')")
                 expect(page.locator('a[href^="final/"]')).to_have_count(0)
                 expect(page.locator('.ink-shelf .ink-card')).to_have_count(3)
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                if width==390:
+                    assert page.evaluate("document.querySelector('.rx-hero .primary').getBoundingClientRect().bottom<=document.querySelector('#mobile-nav').getBoundingClientRect().top")
+                page.locator('.peak-go').click()
+                expect(page.locator('.peak-choices button')).to_have_count(2)
+                assert page.locator('.peak-choices button').first.bounding_box()['height']>=44
+                if width>=1100:
+                    page.keyboard.press('1')
+                else:
+                    page.locator('.peak-choices button').first.click()
+                expect(page.locator('.peak-note')).to_be_visible()
+                page.locator('.peak-next').click()
+                expect(page.locator('.peak-scenes')).to_contain_text('02 / 05')
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                page.locator('.peak-screen .rail-reader-nav button').click()
                 page.locator('.ink-shelf .ink-link').click()
                 expect(page.locator('.ink-card')).to_have_count(81)
                 page.locator('.ink-find input').fill('yèshì')
@@ -265,8 +280,19 @@ def run(engine, url, artifacts):
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                 page.screenshot(path=artifacts/f'{label}-reader.png')
                 page.locator('.ink-token').first.click()
+                if width>=1100:
+                    expect(page.locator('#line-guide .ink-definition')).to_be_visible()
+                    expect(page.get_by_role('dialog')).to_have_count(0)
+                else:
+                    expect(page.get_by_role('dialog')).to_be_visible()
                 page.get_by_role('button',name='Save word',exact=True).click()
                 page.get_by_role('button',name='Close details',exact=True).click()
+                if width>=1100:
+                    page.locator('.ink-token').first.focus()
+                    page.keyboard.press('ArrowRight')
+                    expect(page.locator('#ink-line-1')).to_have_attribute('data-current','true')
+                    page.keyboard.press('ArrowLeft')
+                    expect(page.locator('#ink-line-0')).to_have_attribute('data-current','true')
                 page.locator('.ink-foot .ink-action').click()
                 for correct in ['The younger brother','Two']:
                     page.locator('.ink-quiz').get_by_role('button',name=correct,exact=True).click()
@@ -281,8 +307,7 @@ def run(engine, url, artifacts):
                 page.locator('#ink-page .ink-action').click()
                 expect(page.locator('.ink-option')).to_have_count(3)
                 page.evaluate("navigate('home')")
-                page.locator('.fm-switch').get_by_role('button',name='The Night Train').click()
-                page.locator('.rail-feature .rail-route').click()
+                page.locator('.duplex-train').get_by_role('button',name='View route').click()
                 expect(page.locator('.rail-stop')).to_have_count(9)
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                 page.locator('.rail-stop').first.click()
@@ -294,8 +319,7 @@ def run(engine, url, artifacts):
                 page.locator('.ink-quiz').get_by_role('button',name='Back to story').click()
                 expect(page.locator('.rail-lines')).to_be_visible()
                 page.evaluate("navigate('home')")
-                page.locator('.fm-switch').get_by_role('button',name='Midnight Radio').click()
-                page.locator('.fm-feature .rail-route').click()
+                page.locator('.duplex-radio').get_by_role('button',name='All calls').click()
                 expect(page.locator('.fm-grid .fm-tile')).to_have_count(6)
                 page.locator('.fm-grid .fm-tile').first.click()
                 expect(page.locator('.fm-send')).to_have_count(2)
@@ -313,6 +337,17 @@ def run(engine, url, artifacts):
                 page.locator('.ink-option').first.click()
                 expect(page.locator('.ink-proof')).to_be_visible()
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                if width in (390, 1280):
+                    for w,h in ([(430,932),(844,390)] if mobile else [(1440,900),(1920,1080)]):
+                        page.set_viewport_size(dict(width=w,height=h))
+                        page.evaluate("navigate('home')")
+                        expect(page.locator('.peak-go')).to_be_visible()
+                        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                        assert page.locator('.peak-go').bounding_box()['height']>=44
+                        page.screenshot(path=artifacts/f'{label}-today-{w}.png')
+                        page.locator('.quick-read').click()
+                        expect(page.locator('.ink-reader')).to_be_visible()
+                        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                 assert not errors, errors
                 assert not missing, missing
                 print(f'PASS {label}: onboarding, answer correction, tiles, pairs, resume, stamp, route, both courses, stories and saved words',flush=True)

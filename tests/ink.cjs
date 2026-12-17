@@ -11,6 +11,30 @@ assert.equal((app.html().match(/class="ink-card"/g)||[]).length,81);
 assert.equal(run('READINGS.length'),76);
 assert.equal(run('INK_STORIES.every(s=>s.lines.every(([line])=>line.match(/[一-鿿¹]+/gu).every(k=>INK_LEXICON.has(k))))'),true);
 snap('Library');
+run("navigate('home');ChineseStories.startFive()");
+assert(app.html().includes('peak-choices'));
+snap('Daily Five');
+run("ChineseStories.chooseFive(0,0);ChineseStories.chooseFive(1,0)");
+assert.equal(run("rxDesk().ink.days[dayKey()].length"),1);
+const mid=boot({[key]:app.storage.get(key)});
+mid.run("ChineseStories.startFive()");
+assert(mid.html().includes('02 / 05'));
+run('ChineseStories.advanceFive()');
+for(let n=1;n<5;n++){
+  run(`ChineseStories.chooseFive(${n%2},${n})`);
+  assert(app.html().includes('class="ink-action peak-next"'));
+  snap('Daily '+n);run('ChineseStories.advanceFive()');
+}
+snap('Daily score');
+assert(app.html().includes('peak-result'));
+const first=run('JSON.stringify(rxDesk().ink.days)');
+run("ChineseStories.startFive('extra')");
+for(let n=0;n<5;n++)run(`ChineseStories.chooseFive(0,${n});ChineseStories.advanceFive()`);
+assert.equal(run('JSON.stringify(rxDesk().ink.days)'),first);
+assert.equal(run('Object.keys(state.cards).length'),0);
+assert.equal(run("Object.keys(ChineseStories.validate({days:{bad:[], '2026-12-15':[1,7], '2026-12-16':[1,1,1,1,1,1]}}).days).length"),0);
+run("ChineseStories.library('Stories',true)");
+
 assert.equal(stories.filter(s=>s.id.startsWith('ink-')).length,36);
 assert.deepEqual(stories.filter(s=>s.episode).map(s=>s.episode).join(','),'1,2,3,4,5,6,7,8,9');
 run("ChineseStories.library('Route')");
@@ -144,4 +168,4 @@ run('resetProgress()');assert.equal(run("rxDesk().ink?.done.length||0"),0);
 assert.deepEqual(app.errors,[]);
 fs.mkdirSync(path.join(__dirname,'results'),{recursive:true});
 fs.writeFileSync(path.join(__dirname,'results','ink-views.json'),JSON.stringify(views));
-console.log('PASS: 24 radio endings, context reviews, 81 stories, 162 evidence checks, both scripts, word practice, progress, reset and course reader');
+console.log('PASS: Daily Five, 24 radio endings, context reviews, 81 stories, 162 evidence checks, both scripts, word practice, progress, reset and course reader');
