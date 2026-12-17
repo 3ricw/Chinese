@@ -1,5 +1,6 @@
 """Exercise the deployed entry point with Playwright in Chromium and WebKit."""
 import argparse
+import re
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -11,6 +12,28 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class QuietFiles(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        # Browsers need byte-range responses for seeking, including iOS metadata probes.
+        path = Path(self.translate_path(self.path))
+        if path.suffix != '.mp3' or not path.is_file():
+            return super().do_GET()
+        payload = path.read_bytes()
+        size = len(payload)
+        match = re.fullmatch(r'bytes=(\d+)-(\d*)', self.headers.get('Range', ''))
+        start = int(match[1]) if match else 0
+        end = min(size-1, int(match[2])) if match and match[2] else size-1
+        if not 0 <= start <= end < size:
+            self.send_error(416)
+            return
+        self.send_response(206 if match else 200)
+        self.send_header('Content-Type', 'audio/mpeg')
+        self.send_header('Accept-Ranges', 'bytes')
+        if match:
+            self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
+        self.send_header('Content-Length', str(end-start+1))
+        self.end_headers()
+        self.wfile.write(payload[start:end+1])
+
     def log_message(self, *_):
         pass
 
@@ -68,9 +91,16 @@ def check_songs(page, engine, artifacts, label):
     page.locator('.song-play').click()
     expect(page.locator('.song-row')).to_have_count(8)
     if engine.name == 'chromium' and page.evaluate("!!document.querySelector('audio#song-audio').canPlayType('audio/mpeg')"):
-        page.wait_for_function("document.getElementById('song-audio').readyState>=1")
-        page.evaluate("document.getElementById('song-audio').currentTime=6")
-        expect(page.locator('#song-line-0')).to_have_attribute('aria-current','true')
+        audio = page.locator('#song-audio')
+        audio.evaluate("a=>{a.muted=true;return a.play()}")
+        try:
+            expect(page.locator('#song-line-0')).to_have_attribute('aria-current','true',timeout=11000)
+            audio.evaluate('a=>{a.pause();a.currentTime=11}')
+            expect(page.locator('#song-line-1')).to_have_attribute('aria-current','true')
+            page.locator('.song-at').first.click()
+            expect(page.locator('#song-line-0')).to_have_attribute('aria-current','true')
+        except Exception as e:
+            raise AssertionError(audio.evaluate("a=>[a.currentTime,a.duration,a.readyState,a.paused,a.seekable.length,a.error?.message]")) from e
     page.locator('.song-token').first.click()
     expect(page.locator('#song-word')).to_contain_text('evening breeze')
     page.locator('#song-save').click()
