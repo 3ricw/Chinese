@@ -141,7 +141,7 @@ def check_songs(page, engine, artifacts, label):
     # Controlled service responses so no media provider or search service receives CI requests.
     page.evaluate("""() => {
         window.YT={Player:class {
-            constructor(id,opts){window.testYT=this;this.pos=0;this.state=2;this.id=opts.videoId;this.list=opts.playerVars.list;
+            constructor(id,opts){window.testYT=this;this.pos=0;this.state=2;this.id=opts.videoId;this.list=opts.playerVars.list;this.inline=opts.playerVars.playsinline;this.opts=opts;
                 setTimeout(()=>opts.events.onReady({target:this}),0)}
             getPlaylist(){return ['SJKoWAd5ySo']} getPlaylistIndex(){return 0} getCurrentTime(){return this.pos} getPlayerState(){return this.state}
             playVideo(){this.state=1} pauseVideo(){this.state=2}
@@ -153,8 +153,52 @@ def check_songs(page, engine, artifacts, label):
             ?(window.musicRequests.push(url),Promise.resolve({ok:true,status:200,json:async()=>[{trackName:'晴天',artistName:'周杰倫',
               syncedLyrics:['[00:00]我爱你','[00:05]月亮'].join(String.fromCharCode(10))},
               {trackName:'Test',artistName:'Artist',syncedLyrics:'[00:01]月亮'}]}))
+            :String(url).startsWith('https://itunes.apple.com/search?')
+            ?Promise.resolve({ok:true,json:async()=>({results:[]})})
             :window.savedFetch(url,opts);
     }""")
+    expect(page.locator('#play-shelf > summary')).to_be_visible()
+    page.locator('#play-shelf > summary').click()
+    page.locator('#play-shelf details summary').filter(has_text='Eric Chou').click()
+    page.evaluate('''() => {
+        window.testFetch=window.fetch;
+        window.fetch=(url,opts)=>String(url).startsWith('https://lrclib.net/api/search?')
+          ? new Promise(resolve=>window.releaseLyrics=()=>resolve({ok:true,status:200,json:async()=>[
+            {trackName:'永不失联的爱',artistName:'Eric Chou',syncedLyrics:'[00:01]其他'},
+            {trackName:'永不失联的爱 [原创概念版] - Unbreakable Love (demo)',artistName:'Eric Chou',
+            syncedLyrics:['[00:01]晚風','[00:04]發呆'].join(String.fromCharCode(10))}]}))
+          :window.testFetch(url,opts);
+    }''')
+    page.locator('#play-shelf button').filter(has_text='Demo').first.click()
+    expect(page.locator('#song-status')).to_contain_text('Press play')
+    assert page.evaluate("testYT.id==='VVMvzBcSgrc' && testYT.inline===1")
+    expect(page.locator('#song-run')).to_have_count(0)
+    expect(page.locator('#song-store')).to_be_disabled()
+    page.evaluate("testYT.pos=5;testYT.playVideo();releaseLyrics()")
+    expect(page.locator('#song-line-1')).to_have_attribute('aria-current','true')
+    assert page.evaluate("testYT.pos===5 && testYT.state===1")
+    page.locator('#song-simplified').click()
+    page.locator('#song-cards').click()
+    expect(page.locator('.lyric-face strong')).to_have_text('晚风')
+    expect(page.locator('.lyric-face')).not_to_contain_text('wǎnfēng')
+    assert page.evaluate('testYT.state===2')
+    page.locator('.card-flip').click()
+    expect(page.locator('.lyric-face')).to_contain_text('evening breeze')
+    page.locator('.card-context button').click()
+    assert page.evaluate('testYT.pos===1 && testYT.state===1')
+    page.locator('.card-grades button').first.click()
+    expect(page.locator('.lyric-face strong')).to_have_text('发呆')
+    page.locator('.card-flip').click()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+    page.screenshot(path=artifacts/f'{label}-flashcards.png')
+    page.locator('.card-grades button').last.click()
+    expect(page.locator('.lyric-face strong')).to_have_text('晚风')
+    page.locator('.card-flip').click()
+    page.locator('.card-grades button').last.click()
+    expect(page.locator('.card-complete')).to_contain_text('2 words reviewed')
+    page.locator('.card-back').click()
+    assert page.evaluate("testYT.pos===5 && testYT.state===2 && Object.keys(rxDesk().ink.music.reviews).length===2")
+    page.evaluate("window.fetch=window.testFetch;SongRoom.home()")
     expect(page.locator('#song-body')).to_be_hidden()
     expect(page.locator('#song-video')).to_have_count(0)
     page.locator('#song-title').fill('Test')
@@ -257,6 +301,7 @@ def check_songs(page, engine, artifacts, label):
     page.evaluate("navigate('home')")
     page.reload()
     page.wait_for_function("window.appBoot && appBoot.status()==='ready'")
+    assert page.evaluate("Object.keys(rxDesk().ink.music.reviews).length===2")
     page.locator('.home-continue').filter(has_text='My songs').click()
     expect(page.locator('#mix-rows .mix-main')).to_have_count(2)
     page.locator('#mix-lists').click()

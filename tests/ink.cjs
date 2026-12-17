@@ -306,6 +306,57 @@ assert(fast.nodes.get('song-bank').innerHTML.includes('<mark>•••</mark>与
 f("SongRoom.exitQuiz();state.settings.script='traditional';SongRoom.vocab();SongRoom.practice(true)");
 assert(fast.nodes.get('song-bank').innerHTML.includes('<mark>•••</mark>與晚風'));
 assert.deepEqual(fast.errors,[]);
+// Exact album versions, old saved timers, and a complete recognition round.
+const demoName='永不失联的爱 [原创概念版] - Unbreakable Love (demo)';
+for(const name of [demoName,'永不失聯的愛 [原創概念版]','Unbreakable Love (Demo)']){
+  assert.equal(music('recording',{artistName:'Eric Chou',trackName:name}).ids[0],'VVMvzBcSgrc');
+}
+assert.equal(music('recording',{artistName:'周兴哲',trackName:'永不失联的爱'}).ids[0],'ewU4mcWplxQ');
+assert(!music('recording',{artistName:'Other Artist',trackName:demoName}));
+assert(!music('recording',{artistName:'Eric Chou',trackName:demoName+' (Live)'}));
+const savedDemo={id:'t14',kind:'clock',title:demoName+' · Eric Chou',body:'[00:01.000]發呆',from:true,shift:1.5};
+const migrated=music('validate',{tracks:[savedDemo],lists:[{kind:'mine',name:'Eric',ids:['t14']}]});
+assert.equal(migrated.tracks[0].video,'VVMvzBcSgrc');
+assert.equal(migrated.tracks[0].id,migrated.lists[0].ids[0]);
+assert.equal(migrated.tracks[0].body,savedDemo.body);
+assert.equal(migrated.tracks[0].shift,1.5);
+for(const props of [{timer:true},{from:false},{title:'Other Song · Other'}]){
+  assert.equal(music('validate',{tracks:[{...savedDemo,...props}]}).tracks[0].kind,'clock');
+}
+const metadata={kind:'song',trackName:'晚風',artistName:'新星',trackViewUrl:'https://music.apple.com/us/album/track/1234?i=5678&ignored=a',trackId:5678,trackTimeMillis:231000};
+const matchApple=item=>run("SongRoom.appleMatch({artistName:'新星',trackName:'晚风',duration:230},["+JSON.stringify({...metadata,...item})+"])");
+assert.equal(matchApple({}),'https://embed.music.apple.com/us/album/track/1234?i=5678');
+for(const bad of [{artistName:'Other'},{collectionName:'Live'},{trackName:'晚風 (Demo)'},{trackName:'晚風 (Cover)'},{trackId:8765},{trackTimeMillis:33000},{trackViewUrl:'https://music.apple.com.example.org/us/album/track/1234?i=5678'}])assert.equal(matchApple(bad),'');
+const deckApp=boot(),drun=deckApp.run;
+drun("laneWelcomeSkip(laneToken);ChineseStories.library('Music');SongRoom.kind('clock');$('song-body').value='晚風\\n發呆';SongRoom.open();SongRoom.cards()");
+const flash=()=>deckApp.nodes.get('lyric-cards').innerHTML;
+const turn=fn=>+flash().match(new RegExp(fn+'[(]([0-9]+)'))[1];
+assert(flash().includes('晚风')&&!flash().includes('wǎnfēng')&&!flash().includes('evening breeze'));
+drun('SongRoom.flipCard('+turn('flipCard')+')');
+assert(flash().includes('wǎnfēng')&&flash().includes('evening breeze')&&flash().includes('晚風'));
+const firstGrade=turn('gradeCard');
+drun('SongRoom.gradeCard('+firstGrade+',false);SongRoom.gradeCard('+firstGrade+',true)');
+assert(flash().includes('发呆'));
+assert.equal(drun("rxDesk().ink.music.words.length"),1);
+for(let i=0;i<2;i++){
+  drun('SongRoom.flipCard('+turn('flipCard')+')');
+  drun('SongRoom.gradeCard('+turn('gradeCard')+',true)');
+}
+assert(flash().includes('2 words reviewed'));
+const grades=drun('rxDesk().ink.music.reviews');
+assert.equal(grades['晚风|wǎnfēng'][1],0);
+assert.equal(grades['发呆|fādāi'][1],1);
+assert(Math.abs(grades['晚风|wǎnfēng'][0]-Date.now()-600000)<30000);
+drun("SongRoom.leaveCards();navigate('home')");
+const returnDeck=boot(Object.fromEntries(deckApp.storage));
+assert.equal(returnDeck.run('SongRoom.reviewCount()'),0);
+assert.equal(returnDeck.run('rxDesk().ink.music.words.length'),2);
+returnDeck.run("rxDesk().ink.music.reviews['晚风|wǎnfēng'][0]=1;ChineseStories.library('Music');SongRoom.reviewSaved()");
+assert(returnDeck.nodes.get('song-bank').innerHTML.includes('晚风'));
+assert.equal(returnDeck.run('SongRoom.reviewCount()'),1);
+assert.deepEqual(deckApp.errors,[]);
+assert.deepEqual(returnDeck.errors,[]);
+
 assert.deepEqual(app.errors,[]);
 fs.mkdirSync(path.join(__dirname,'results'),{recursive:true});
 fs.writeFileSync(path.join(__dirname,'results','ink-views.json'),JSON.stringify(views));
