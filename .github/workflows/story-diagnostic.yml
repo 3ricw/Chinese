@@ -14,7 +14,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/3ricw/Chinese/check-runs/154045234132/annotations > "$RUNNER_TEMP/annotations.json"
+          gh api repos/3ricw/Chinese/check-runs/154144170046/annotations > "$RUNNER_TEMP/annotations.json"
           python - <<'PY'
           import json, os
           from pathlib import Path
