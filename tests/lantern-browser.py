@@ -613,7 +613,7 @@ def run(engine, url, artifacts):
                         quick.goto(url)
                         quick.locator('#intro-traditional').click()
                         quick.get_by_role('button',name='Build a greeting').click()
-                        quick.get_by_role('button',name='Start level 1').click()
+                        quick.get_by_role('dialog').get_by_role('button',name='Start level 1',exact=True).click()
                         expect(quick.locator('.ln-exercise h1')).to_have_text('Meet three characters.')
                         assert quick.evaluate("state.settings.script==='traditional' && state.profile.setupDone")
                         quick.close()
