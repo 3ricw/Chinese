@@ -4,7 +4,7 @@
 
 ## Start at My map
 
-Tap **Start level 1** after the greeting, or **See my map** to choose where to begin. A green marker shows the suggested level. Tap another marker to see its lesson, then use the main button to start. **All worlds** lets you skip ahead and revisit any world. Previewing a level leaves your saved place alone.
+Tap **Build a greeting** to combine 你 and 好 into 你好. Then tap **Start level 1** to talk to Lin. **See my map** skips the warm-up. A green marker shows the suggested level. Tap another marker to see its lesson, then use the main button to start. **All worlds** lets you skip ahead and revisit any world. Previewing a level leaves your saved place alone.
 
 - **Chinese 1** has 40 levels across 10 worlds. **Chinese 2** has 49 levels across 12 worlds. Each course starts with four conversations, then moves into short stories. The final two worlds cover all nine Night Train episodes.
 - A completed conversation or a perfect story check earns a stamp. You can retry and replay as often as you want. These stamps are separate from chapter mastery. Old stamps and bookmarks are preserved in the same browser profile.
@@ -15,15 +15,15 @@ Tap **Start level 1** after the greeting, or **See my map** to choose where to b
 
 ## Screen layout · December 2026
 
-- On phones, Lyric Room uses the full screen. Tap the house to return Home or the back arrow to return to the song list. The lyrics scroll separately. Turn off **Follow** to browse at your own pace.
+- On phones, Lyric Room uses the full screen. Tap the house to return to **My map** or the back arrow to return to the song list. The lyrics scroll separately. Turn off **Follow** to browse at your own pace.
 - On wide screens the player sits beside the lyrics. The controls and the active line adjust when you rotate your phone or resize the window.
-- Home puts the next level first. Open More practice for additional activities. Course, Reading and Dictionary keep their controls above the lists. Expanded panels, long passages and larger text can still scroll.
+- **My map** puts the next level first. Open More practice for additional activities. Course, Reading and Dictionary keep their controls above the lists. Expanded panels, long passages and larger text can still scroll.
 - **Your progress** opens an overview with separate Activity, Chapters and Awards views. In Arcade, open **Daily quests** for the full list. On very short screens, switch courses on the Course tab.
 - The browser checks exercise long timed lyrics, rotation and small screens with a simulated YouTube player. They also play the included audio file.
 
 ## In-app playback and lyric flashcards · December 2026
 
-1. On Home, open **Lyric Room**. Choose a song under **Play here**, or expand **Browse all 85 recordings** and pick an artist. For Eric Chou’s 永不失聯的愛, choose **Demo** for the [original concept recording](https://www.youtube.com/watch?v=VVMvzBcSgrc) or **Unbreakable Love** for the [studio recording](https://www.youtube.com/watch?v=ewU4mcWplxQ).
+1. On **My map**, open **Lyric Room**. Choose a song under **Play here**, or expand **Browse all 85 recordings** and pick an artist. For Eric Chou’s 永不失聯的愛, choose **Demo** for the [original concept recording](https://www.youtube.com/watch?v=VVMvzBcSgrc) or **Unbreakable Love** for the [studio recording](https://www.youtube.com/watch?v=ewU4mcWplxQ).
 2. Tap play on the video. The player opens while lyrics load. A missing lyric match leaves the recording available with a retry button. Previously saved automatic timer results with an identified title and artist can open in the player using the same saved lyrics and timing.
 3. Tap **Flashcards** in a song. Try reading the characters before checking your answer. Use **Hear word** for a sound cue. **Show answer** reveals pronunciation, meaning and the line. With a timed YouTube track or audio file you can replay the line. Leaving the cards restores your place.
 4. A rating saves the word on this device. **Again** brings it back once this round, then in ten minutes. **Got it** spaces successful reviews at 1, 3, 7, 14, 30 and 60 days. Practicing early cannot push a due date further out. A round has up to five words. Due saved words come first, followed by useful phrases in the song.
@@ -33,7 +33,7 @@ Full playback depends on the recording, region and provider. The app uses the [Y
 
 ## Reading lyrics in your script · December 2026
 
-Choose **Simplified 爱** or **Traditional 愛** on the welcome screen. You can change this later in Settings. For a quick start, build the greeting and select **Start first lesson**. To pick a different course, name or companion, use **Choose a starting point**. Home shows the next lesson, your current step and a button that resumes paused work. Songs and Daily Five are optional.
+Choose **Simplified 爱** or **Traditional 愛** on the welcome screen. You can change this later in Settings. For a quick start, build the greeting and select **Start level 1**. To pick a different course, name or companion, use **Choose a starting point**. **My map** shows the next lesson, your current step and a button that resumes paused work. Songs and Daily Five are optional.
 
 - **Lyric Room** follows the character choice in Settings, including for previously saved songs. Use **Simplified**, **Traditional** or **Original** above the lyrics to change the current view without restarting the song. Opening another song uses your app preference again.
 - Tap a word to compare spellings. The in-song quiz uses the current view. **Lyric words** and its practice use your app preference. Saved songs keep the source lyrics and timing. **Edit lyrics** opens the source text.
@@ -43,9 +43,9 @@ The lyric converter uses modified dictionaries from [OpenCC 1.1.9](https://githu
 
 ## Save songs and make playlists · December 2026
 
-On Home, choose **Lyric Room**. Use **Search**, **My songs** or **Playlists**. You can also enter “music”, “songs” or “playlist” in Quick find.
+On **My map**, choose **Lyric Room**. Use **Search**, **My songs** or **Playlists**. You can also enter “music”, “songs” or “playlist” in Quick find.
 
-- Choose **Save song** on a result or above the player. **My songs** keeps the song, lyrics, timestamps and playback source in this browser. Saved songs have a shortcut on Home. Adjust the timing on a saved song and choose **Update song** to keep the new settings.
+- Choose **Save song** on a result or above the player. **My songs** keeps the song, lyrics, timestamps and playback source in this browser. Saved songs have a shortcut on **My map**. Adjust the timing on a saved song and choose **Update song** to keep the new settings.
 - Select **+ Add to playlist** on a saved song. Check an existing list or name a new one and press **Create**. In **Playlists**, choose a list, then **Edit songs** to change its contents. During practice, use **Previous** or **Next** to change songs. Removing a list leaves saved songs intact.
 - To add a playlist link, paste it into Search and choose **Add**, or use **Playlists → + New**. Give the link a recognizable name and select **Save playlist**. Tracking parameters are discarded. Saved links and personal playlists are included in progress backups.
 - **YouTube** and **YouTube Music** links with a playlist ID use the [YouTube playlist player](https://developers.google.com/youtube/iframe_api_reference). Select **Learn this song** on the current video. For a recognized recording, the app opens the saved song or looks up the lyrics. Otherwise enter its title to find lyrics for that exact video. Embedding depends on access, region and the uploader. Open the original playlist on YouTube if unavailable.
@@ -55,7 +55,7 @@ On Home, choose **Lyric Room**. Use **Search**, **My songs** or **Playlists**. Y
 
 ## Search for a song · December 2026
 
-Choose **Lyric Room** on Home or in the reading library. Type a title or artist and press **Search**. Tap a result to open the lyrics immediately. **Timed** means the lines have timestamps. **Text** means you can read and tap words at your own pace. Back returns to your results.
+Choose **Lyric Room** on **My map** or in the reading library. Type a title or artist and press **Search**. Tap a result to open the lyrics immediately. **Timed** means the lines have timestamps. **Text** means you can read and tap words at your own pace. Back returns to your results.
 
 - The suggested songs below the search box are shortcuts. For example, try **晴天** or type **qing tian**. A shortcut opens the player while searching for lyrics. The local suggestions recognize simplified and traditional characters, pinyin and selected English names.
 - The app matches 85 recordings by title and artist to specific YouTube recordings. Press play in the embedded player. Where available, a second recording is tried if the first embed fails. Some videos restrict playback. A music video can start later than the studio track.
@@ -71,7 +71,7 @@ Word matching prefers the longest known phrase from course, story and additional
 
 ## Daily Five and responsive reading · December 2026
 
-Home leads with your current lesson, followed by Lyric Room, Daily Five, the reading shortcut and My words. Expand **Stories & radio** for both series and the reading library. The chapter, character practice and progress share a second section. Conversation practice expands automatically for an unfinished scene.
+On **My map**, Lyric Room and Daily Five sit below the current level. Open **More practice** for the reading shortcut and My words. Expand **Stories & radio** for both series and the reading library, **My chapter** for character practice or **Conversations** to revisit a scene.
 
 - **Daily Five** draws from 30 contrasting pairs and 60 sentence prompts. Choose the character that fits. Use **Hear sentence** or the English clue. After each choice, compare the forms and read the visual cue.
 - The daily selection changes with the local calendar date. Backups keep up to 30 dates of first answers under `readingDesk.ink.days`. An unfinished set resumes on the same day. **Retry misses** and **Five more** leave the daily result and course mastery unchanged.
@@ -83,7 +83,7 @@ The layout draws on [Apple’s iOS design guidance](https://developer.apple.com/
 
 ## Midnight Radio · December 2026
 
-Find **Midnight Radio** on Home or in the Reading room. **Take a call** opens a fictional conversation. **All calls** shows the station dial and your collection. Choose two replies per call, revisit recorded endings or use **Undo reply** to try a different path. Find one ending with each of the six callers for a bonus broadcast.
+Find **Midnight Radio** in **My map → More practice → Stories & radio** or in the Reading room. **Take a call** opens a fictional conversation. **All calls** shows the station dial and your collection. Choose two replies per call, revisit recorded endings or use **Undo reply** to try a different path. Find one ending with each of the six callers for a bonus broadcast.
 
 - Tap **Listen** for Mandarin playback or the speaker next to a reply to hear it before answering. **Listen first** hides the caller’s text until you reveal it. If speech fails, the transcript appears. The app uses your device’s speech synthesis and never needs microphone access.
 - Tap words in a transcript to hear them or save them in **My words**. Tap **In context** to recover up to five missing words. When possible, a new sentence from a different story illustrates each word. Story results also offer a practice round.
@@ -92,9 +92,9 @@ Find **Midnight Radio** on Home or in the Reading room. **Take a call** opens a 
 
 ## Reading room · December 2026
 
-Open **Read** or choose a cover on Home. The 81 illustrated stories span four difficulty levels and 18 scenes. **Course texts** opens the existing 76 readings across Chinese 1 and Chinese 2. On phones, **Tools → Open Arcade** opens games.
+Open **Read** or choose a cover in **My map → More practice → Stories & radio**. The 81 illustrated stories span four difficulty levels and 18 scenes. **Course texts** opens the existing 76 readings across Chinese 1 and Chinese 2. On phones, **Tools → Open Arcade** opens games.
 
-- Choose **Board the train** under **The Night Train** on Home to follow a nine-episode mystery. **View route** opens the itinerary and your ticket. Collect one character per episode by answering both questions correctly. You can read episodes in any order.
+- Choose **Board the train** under **The Night Train** in **More practice → Stories & radio** to follow a nine-episode mystery. **View route** opens the itinerary and your ticket. Collect one character per episode by answering both questions correctly. You can read episodes in any order.
 - **Listen & match** plays five words from a passage or up to ten from **My words**. Choose the written form, then see the word back in its sentence. Speech uses the device’s Mandarin voice. A meaning hint opens if speech fails. Missed words repeat on retry.
 - Use the line markers above a passage to jump to a sentence. The last line you selected is saved.
 - Search by Chinese, English or pinyin. Bookmark a story, filter unread stories or choose **Surprise me**.
@@ -107,15 +107,19 @@ Run `node tests/ink.cjs` to check the collection, then run the regression and br
 
 ## Lantern Lane
 
-The welcome introduces chapters, Scroll, and Lantern Lane. Learners can explore Home, choose a lesson directly, or hear 你 and 好, combine them into 你好, and greet Lin at the street market. The guided setup presents name and companion selection before the first lesson. You can leave your name blank or study without a companion. Open **Course → Guided cards** for large character introductions, shape matching, and recall. Each chapter saves its own place. Desktop Scroll also offers Guided cards for the chapter you are studying. Choosing **I’m starting fresh** starts Chinese 1 at the market gate. Home leads with the current chapter and direct Scroll access. Open **Home → Lantern Lane** below the chapter to start or resume a conversation. Each stop teaches a few characters at a time, checks the meanings of the written forms, and rehearses the exchange before the independent conversation. The lesson remembers your exact step, including a pending answer. **Review the character lessons** reopens the preparation during a conversation or from its results.
+The warm-up introduces Lantern Lane. You can hear 你 and 好, combine them into 你好 and greet Lin at the street market. The guided setup presents name and companion selection before the first lesson. You can leave your name blank or study without a companion. Open **Course → Guided cards** for large character introductions, shape matching, and recall. Each chapter saves its own place. Desktop Scroll also offers Guided cards for the chapter you are studying. Choosing **I’m starting fresh** starts Chinese 1 at the market gate. Open the first world in either course or **My map → More practice → Conversations** to start or resume a conversation. Each stop teaches a few characters at a time, checks the meanings of the written forms, and rehearses the exchange before the independent conversation. The lesson remembers your exact step, including a pending answer. **Review the character lessons** reopens the preparation during a conversation or from its results.
 
 Choose **No pinyin**, **New words**, or **All words** in any scene. New words starts on by default and fades readings for words recognized on a first try and individual characters already familiar from spaced recall. The preference carries across scenes and both writing systems.
 
 Chinese 1 has four conversations about greetings, drinks, directions, and prices. Chinese 2 adds making plans, borrowing a book, ordering dinner, and inviting a friend out. Each scene mixes dialogue, movable word tiles, and bilingual matching. Missed turns return at the end of the scene. Passport stamps survive reloads and backups. Revisit dates advance after practice on different days. The app’s existing XP limits apply, and the character scheduler still uses separate recall checks.
 
-Learners who know spoken Chinese or want to start at a particular class chapter can choose a short character lesson during setup. Home continues to prioritize unfinished chapter practice. Sound and reduced-motion preferences apply to the new interactions.
+Learners who know spoken Chinese or want to start at a particular class chapter can choose a short character lesson during setup. A separate shortcut on **My map** lets you resume a saved chapter lesson. Sound and reduced-motion preferences apply to the new interactions.
 
-Run `node tests/lantern-lane.cjs` for the state and reward regressions. The browser suite supports `python tests/lantern-browser.py --browser chromium` and `--browser webkit` with the corresponding Playwright browsers installed.
+Run `node tests/lantern-lane.cjs` for the state and reward regressions. Run `node tests/map-progression.cjs` to play through all 89 levels in Simplified and Traditional, checking stamps, next steps and saved progress after reloads. The browser suite supports `python tests/lantern-browser.py --browser chromium` and `--browser webkit` with the corresponding Playwright browsers installed.
+
+## Earlier releases
+
+The notes below describe previous versions. For current navigation, see [Start at My map](#start-at-my-map).
 
 ## Home balance (2026-11-12)
 
