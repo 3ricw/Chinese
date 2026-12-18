@@ -775,6 +775,11 @@ def run(engine, url, artifacts):
                         assert size['target']>=44, (w,h,size)
                         page.screenshot(path=artifacts/f'{label}-today-{w}.png')
                         more_practice(page)
+                        if w == 844:
+                            # The expanded shortcuts need a whole row beside the rotated map.
+                            assert page.locator('.path-more').evaluate(
+                                "el => el.offsetWidth >= el.parentElement.clientWidth * .95 && el.scrollWidth <= el.clientWidth + 1"
+                            )
                         page.locator('.quick-read').click()
                         expect(page.locator('.ink-reader')).to_be_visible()
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
