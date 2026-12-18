@@ -17,7 +17,7 @@ function finishPrep(run) {
 }
 test('both individual characters appear with readings, meanings and separate audio before the greeting',()=>{
   assert.equal(run('onboardingStep'),'lane-welcome');
-  assert(overlay().includes('Learn to read Chinese')&&overlay().includes('Explore the app'));
+  assert(overlay().includes('Learn to read Chinese')&&overlay().includes('See my map'));
   for(const value of ['nǐ','hǎo','>you<','>good<','Hear 你"','Hear 好"'])assert(overlay().includes(value),value);
   assert(!overlay().includes('Hear 你好"'));
   run("var greetSpoken=[];var originalSpeaker=speak;speak=word=>greetSpoken.push(word);laneWelcomeSound(0,laneToken);laneWelcomeSound(1,laneToken)");
@@ -171,6 +171,55 @@ test('chapter buttons open the chapter requested and keep other guided lessons p
   assert(back.run("trailRun().lesson==='2'&&trailRun().pos===1&&trailData().runs['1'].lesson==='1'"));
   back.run("trailPause()");assert.equal(back.run('currentView'),'chapter');
 });
+// Follow the shipped map with a clean learner and again with restored progress.
+const atlas = boot(), mapRun = atlas.run;
+mapRun("laneWelcomeSkip(laneToken);var seenIds=new Set()");
+for(const [course,count] of [['chinese-1',40],['chinese-2',49]]){
+  mapRun(`switchCourse('${course}','home');navigate('home')`);
+  test(course+' has one ordered, playable map and safe previews',()=>{
+    assert.equal(mapRun("Journey.all().length"),count);
+    assert(mapRun("Journey.all().every((l,i)=>l.n===i+1&&l.item&&!seenIds.has(l.id)&&seenIds.add(l.id))"));
+    assert(mapRun("Journey.all().slice(0,4).every(l=>l.scene&&l.item.course===selectedCourseId)"));
+    const before=mapRun("JSON.stringify([laneData(),rxDesk().ink,bx.xp,state.activity])");
+    mapRun("Journey.all().forEach(l=>Journey.board(l.id))");
+    assert.equal(mapRun("JSON.stringify([laneData(),rxDesk().ink,bx.xp,state.activity])"),before);
+    shot(atlas,'path-'+course);
+  });
+}
+test('each existing story and scene occurs exactly once',()=>{
+  assert(mapRun("seenIds.size===89&&[...INK_STORIES,...LANE_SCENES].every(s=>seenIds.has(s.id))"));
+});
+test('the two courses remember separate level positions through a reload',()=>{
+  mapRun("Journey.open('meeting');switchCourse('chinese-1','home');Journey.open('ink-1');ChineseStories.jump(2);navigate('home')");
+  const copy=boot(Object.fromEntries(atlas.storage));
+  assert(copy.run("Journey.next().id==='ink-1'&&rxDesk().ink.pos['ink-1']===2"));
+  assert(copy.run("switchCourse('chinese-2','home');Journey.next().id==='meeting'"));
+  assert(copy.run("Journey.open('gate');currentView==='home'"));
+});
+test('story checks advance the route only on success and keep earlier levels open',()=>{
+  mapRun("Journey.open('ink-1');ChineseStories.check();ChineseStories.answer(0);ChineseStories.next()");
+  assert(mapRun("!Journey.marked(Journey.get('ink-1'))"));
+  mapRun(String.raw`ChineseStories.check();for(const question of Journey.get('ink-1').item.check){
+    const options=Array.from(document.getElementById('ink-page').innerHTML.matchAll(/class="ink-option"[^>]*>([^<]+)<\/button>/g),m=>m[1]);
+    const answer=options.indexOf(question[2]);
+    if(answer<0)throw Error('No correct option in rendered story');
+    ChineseStories.answer(answer);ChineseStories.next();
+  }`);
+  assert(mapRun("Journey.next().n===6&&Journey.marked(Journey.get('ink-1'))&&!Journey.marked(Journey.get('gate'))"));
+  assert(mapRun("document.getElementById('ink-page').innerHTML.includes('Level 5 complete')"));
+  assert.equal(boot(Object.fromEntries(atlas.storage)).run("Journey.next().n"),6);
+});
+test('all levels cleared offers a course change or replay with no fabricated XP',()=>{
+  mapRun("navigate('home');Journey.all().forEach(l=>l.scene?laneStamp(l.id):rxDesk().ink.done.includes(l.id)||rxDesk().ink.done.push(l.id))");
+  assert(mapRun("!Journey.next()&&Journey.board().includes('Explore Chinese 2')"));
+  const previous=mapRun("bx.xp");
+  mapRun("Journey.changeCourse();Journey.all().forEach(l=>l.scene?laneStamp(l.id):rxDesk().ink.done.push(l.id));laneData().runs={}");
+  assert(mapRun("!Journey.next()&&Journey.board().includes('Replay a world')"));
+  assert.equal(mapRun("bx.xp"),previous);
+  assert.deepEqual(atlas.errors,[]);
+});
+
+
 const folder=path.join(__dirname,'results');fs.mkdirSync(folder,{recursive:true});
 fs.writeFileSync(path.join(folder,'lantern-lane-views.json'),JSON.stringify(views));
 fs.writeFileSync(path.join(folder,'lantern-lane.json'),JSON.stringify({checks:checks.length,failed:0}));

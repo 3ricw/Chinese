@@ -2,9 +2,13 @@
 
 [Open Eric’s Chinese](https://3ricw.github.io/Chinese/).
 
-## Finding your next activity
+## Start at My map
 
-- **Home** shows your next lesson, how many checks you’ve completed today and shortcuts to Lyric Room and Daily Five. Tap **Find** on a phone or use Quick find on desktop.
+Tap **Start level 1** after the greeting, or **See my map** to choose where to begin. A green marker shows the suggested level. Tap another marker to see its lesson, then use the main button to start. **All worlds** lets you skip ahead and revisit any world. Previewing a level leaves your saved place alone.
+
+- **Chinese 1** has 40 levels across 10 worlds. **Chinese 2** has 49 levels across 12 worlds. Each course starts with four conversations, then moves into short stories. The final two worlds cover all nine Night Train episodes.
+- A completed conversation or a perfect story check earns a stamp. You can retry and replay as often as you want. These stamps are separate from chapter mastery. Old stamps and bookmarks are preserved in the same browser profile.
+- **Course** opens textbook chapters. **More practice** includes your chapter, conversations, reading shortcuts and help. Daily Five and Lyric Room are optional. You can always return to the map from the main navigation.
 - **Read** lets you combine a reading level with Saved, Unread, New or a search. On wider screens, select the eye beside a story to preview a line and its English meaning. Opening a preview leaves your reading position alone.
 - **Lyric Room** keeps search in place while you browse. Choose a recording, search the collection or open **My songs** to filter saved tracks. Go back to return to the same artist. Tap **Aa** for larger lyrics and **Sync** to return to the current line after scrolling.
 - The layouts draw on [Apple’s guidance on buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [Google’s adaptive list and detail layouts](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts) and [W3C guidance on reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
@@ -13,7 +17,7 @@
 
 - On phones, Lyric Room uses the full screen. Tap the house to return Home or the back arrow to return to the song list. The lyrics scroll separately. Turn off **Follow** to browse at your own pace.
 - On wide screens the player sits beside the lyrics. The controls and the active line adjust when you rotate your phone or resize the window.
-- Home puts the next lesson first. Open a section below the shortcuts for extra practice. Course, Reading and Dictionary keep their controls above the lists. Expanded panels, long passages and larger text can still scroll.
+- Home puts the next level first. Open More practice for additional activities. Course, Reading and Dictionary keep their controls above the lists. Expanded panels, long passages and larger text can still scroll.
 - **Your progress** opens an overview with separate Activity, Chapters and Awards views. In Arcade, open **Daily quests** for the full list. On very short screens, switch courses on the Course tab.
 - The browser checks exercise long timed lyrics, rotation and small screens with a simulated YouTube player. They also play the included audio file.
 
