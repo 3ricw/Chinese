@@ -641,9 +641,12 @@ def run(engine, url, artifacts):
                     page.locator('.peek-story').nth(1).click()
                     title = page.locator('.ink-caption strong').nth(1).inner_text()
                     expect(page.locator('#story-preview h2')).to_have_text(title)
+                    page.set_viewport_size(dict(width=1024,height=640))
                     page.locator('#story-preview summary').click()
-                    expect(page.locator('#story-preview details p')).to_be_visible()
+                    expect(page.locator('#story-preview details p')).to_be_in_viewport(ratio=0.98)
+                    expect(page.locator('#story-preview .ink-action')).to_be_in_viewport(ratio=0.98)
                     assert page.evaluate("JSON.stringify(rxDesk().ink.pos)") == before
+                    page.set_viewport_size(dict(width=width,height=height))
                 assert page.locator('#ink-results .ink-card-label').first.evaluate("""el=>{
                     const b=el.getBoundingClientRect(),c=el.closest('button').getBoundingClientRect();
                     return b.bottom<=c.bottom+1 && b.left>=c.left-1 && b.right<=c.right+1;
