@@ -2,6 +2,13 @@
 
 [Open Eric’s Chinese](https://3ricw.github.io/Chinese/).
 
+## Finding your next activity
+
+- **Home** shows your next lesson, how many checks you’ve completed today and shortcuts to Lyric Room and Daily Five. Tap **Find** on a phone or use Quick find on desktop.
+- **Read** lets you combine a reading level with Saved, Unread, New or a search. On wider screens, select the eye beside a story to preview a line and its English meaning. Opening a preview leaves your reading position alone.
+- **Lyric Room** keeps search in place while you browse. Choose a recording, search the collection or open **My songs** to filter saved tracks. Go back to return to the same artist. Tap **Aa** for larger lyrics and **Sync** to return to the current line after scrolling.
+- The layouts draw on [Apple’s guidance on buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [Google’s adaptive list and detail layouts](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts) and [W3C guidance on reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
+
 ## Screen layout · December 2026
 
 - On phones, Lyric Room uses the full screen. Tap the house to return Home or the back arrow to return to the song list. The lyrics scroll separately. Turn off **Follow** to browse at your own pace.

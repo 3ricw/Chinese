@@ -95,7 +95,7 @@ def check_player_fit(page, artifacts, label):
           const list = document.querySelector('#song-lines');
           const player = document.querySelector('#video-frame');
           const controls = ['#song-player .rail-reader-nav','#song-store','#video-frame',
-            '.song-page .reading-switch','#song-cards','#song-follow','#song-lines'];
+            '.song-page .reading-switch','#song-cards','#song-follow','#song-size','#song-lines'];
           const clipped = controls.filter(sel=>{
             const b=document.querySelector(sel).getBoundingClientRect();
             return b.width < 1 || b.height < 1 || b.top < -2 || b.left < -2 ||
@@ -129,6 +129,15 @@ def check_songs(page, engine, artifacts, label):
     page.screenshot(path=artifacts/f'{label}-lyrics.png')
     page.locator('.song-play').click()
     expect(page.locator('.song-row')).to_have_count(8)
+    token = page.locator('.song-token').first
+    font_size = "el=>parseFloat(getComputedStyle(el).fontSize)"
+    normal = token.evaluate(font_size)
+    page.locator('#song-size').click()
+    expect(page.locator('#song-size')).to_have_attribute('aria-pressed','true')
+    expect(page.locator('#song-lines')).to_have_attribute('data-large','true')
+    assert token.evaluate(font_size) > normal
+    page.locator('#song-size').click()
+    expect(page.locator('#song-size')).to_have_attribute('aria-pressed','false')
     # The built-in song is simplified. The reader opens in the app preference.
     mode = page.evaluate('state.settings.script')
     expect(page.locator('#song-'+mode)).to_have_attribute('aria-pressed','true')
@@ -239,7 +248,9 @@ def check_songs(page, engine, artifacts, label):
     expect(page.locator('.card-complete')).to_contain_text('2 words reviewed')
     page.locator('.card-back').click()
     assert page.evaluate("testYT.pos===5 && testYT.state===2 && Object.keys(rxDesk().ink.music.reviews).length===2")
-    page.evaluate("window.fetch=window.testFetch;SongRoom.home()")
+    page.evaluate("window.fetch=window.testFetch;SongRoom.mixBack()")
+    expect(page.locator('#play-shelf[open] details[open] > summary')).to_contain_text('Eric Chou')
+    page.evaluate("SongRoom.home()")
     expect(page.locator('#song-body')).to_be_hidden()
     expect(page.locator('#song-video')).to_have_count(0)
     page.locator('#song-title').fill('Test')
@@ -300,6 +311,11 @@ def check_songs(page, engine, artifacts, label):
     page.locator('#song-results .mix-save').click()
     expect(page.locator('#song-results .mix-save')).to_have_text('✓ Saved')
     page.locator('#mix-saved').click()
+    expect(page.locator('#mix-rows .mix-main')).to_have_count(2)
+    page.locator('#saved-filter').fill('qing tian')
+    expect(page.locator('#mix-rows .mix-main')).to_have_count(1)
+    expect(page.locator('#mix-rows .mix-main')).to_contain_text('晴天')
+    page.locator('#saved-filter').fill('')
     expect(page.locator('#mix-rows .mix-main')).to_have_count(2)
     page.locator('#mix-rows .mix-main').first.click()
     expect(page.locator('.song-video-name')).to_have_text('晴天 · 周杰倫')
@@ -609,6 +625,30 @@ def run(engine, url, artifacts):
                 page.locator('#home-stories > summary').click()
                 page.locator('.ink-shelf .ink-link').click()
                 expect(page.locator('.ink-card')).to_have_count(81)
+                level = page.locator('select[aria-label="Reading level"]')
+                level.select_option('2')
+                count = page.locator('.ink-card').count()
+                assert 0 < count < 81, count
+                page.locator('.ink-filters button').filter(has_text='Unread').click()
+                expect(level).to_have_value('2')
+                assert 0 < page.locator('.ink-card').count() <= count
+                page.locator('.ink-filters button').filter(has_text='All').click()
+                expect(page.locator('.ink-card')).to_have_count(count)
+                level.select_option('0')
+                expect(page.locator('.ink-card')).to_have_count(81)
+                if width>=1100:
+                    before = page.evaluate("JSON.stringify(rxDesk().ink.pos)")
+                    page.locator('.peek-story').nth(1).click()
+                    title = page.locator('.ink-caption strong').nth(1).inner_text()
+                    expect(page.locator('#story-preview h2')).to_have_text(title)
+                    page.locator('#story-preview summary').click()
+                    expect(page.locator('#story-preview details p')).to_be_visible()
+                    assert page.evaluate("JSON.stringify(rxDesk().ink.pos)") == before
+                assert page.locator('#ink-results .ink-card-label').first.evaluate("""el=>{
+                    const b=el.getBoundingClientRect(),c=el.closest('button').getBoundingClientRect();
+                    return b.bottom<=c.bottom+1 && b.left>=c.left-1 && b.right<=c.right+1;
+                }""")
+                page.screenshot(path=artifacts/f'{label}-books.png')
                 page.locator('.ink-find input').fill('yèshì')
                 expect(page.locator('.ink-card').first).to_contain_text('Night Market')
                 page.locator('.ink-card .ink-pin').first.click()
