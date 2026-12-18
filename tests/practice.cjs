@@ -8,9 +8,9 @@ const flush=async()=>{for(let i=0;i<5;i++)await Promise.resolve()};
 function key(value,extra={}){const e={key:value,target:{tagName:'DIV'},preventDefault(){this.defaultPrevented=true},...extra};app.ctx.handlePracticeKeydown(e);return e}
 r(`onboardingStep=null;state.profile.setupDone=true;closeModal();state.settings.soundEffects=false;var testWriters=[];var spoken=[];speechSynthesis.speak=x=>spoken.push(x.text);window.HanziWriter={create:(el,ch,options)=>{const w={el,ch,options,cancelQuiz(){this.cancelled=true},pauseAnimation(){},quiz(q){this.q=q;return Promise.resolve()}};testWriters.push(w);return w}};`);
 (async()=>{
- check('old cards and passages unchanged',()=>{assert.equal(r('allUniqueCards().length'),544);assert.equal(r('READINGS.length'),76)});
+ check('expanded cards and passages',()=>{assert.equal(r('allUniqueCards().length'),661);assert.equal(r('READINGS.length'),81)});
  check('new stories cover all lessons',()=>equal(r('ADVENTURE_EPISODES.map(x=>x.lesson)'),r('CHAPTERS.map(x=>x[0])')));
- check('48 original scenes and valid reply choices',()=>assert(r('ADVENTURE_EPISODES.length===16&&ADVENTURE_EPISODES.every(e=>e.scenes.length===3&&e.scenes.every(s=>s.choices.length===3&&s.answer>=0&&s.answer<3&&new Set(s.choices).size===3&&s.replies.length===3&&s.replyAnswer>=0&&s.replyAnswer<3&&s.zhTraditional&&s.py&&s.en))')));
+ check('63 practice scenes and valid reply choices',()=>assert(r('ADVENTURE_EPISODES.length===21&&ADVENTURE_EPISODES.every(e=>e.scenes.length===3&&e.scenes.every(s=>s.choices.length===3&&s.answer>=0&&s.answer<3&&new Set(s.choices).size===3&&s.replies.length===3&&s.replyAnswer>=0&&s.replyAnswer<3&&s.zhTraditional&&s.py&&s.en))')));
  check('story and reply Chinese introduced by lesson',()=>assert(r(`ADVENTURE_EPISODES.every(e=>{const owner=courseForLesson(e.lesson),idx=owner.lessons.indexOf(e.lesson),known=new Set(CARDS.filter(c=>c.lesson==='I'||!c.lesson.startsWith('c2-')&&(owner.id==='chinese-2'||Number(c.lesson)<=Number(e.lesson))||owner.id==='chinese-2'&&owner.lessons.indexOf(c.lesson)>=0&&owner.lessons.indexOf(c.lesson)<=idx).map(c=>c.character));return e.scenes.every(s=>[s.zh,...s.replies.map(r=>r.zh)].every(t=>[...t].filter(ch=>/[\u3400-\u9fff]/.test(ch)).every(ch=>known.has(ch))))})`)));
  check('malformed extension rows sanitize without losing the main state',()=>assert.doesNotThrow(()=>r("validateState({...state,learningLab:{version:1,history:[null,3,{}],decks:[null,{id:'safe',entries:[null,'x',{}]}],stats:{bad:null},mistakes:{'你':null}}})")));
  r("switchCourse('chinese-2');var example=labQuestion({mode:'cloze',item:'片',variant:0},{id:'test',lesson:'c2-15'});switchCourse('chinese-1')");check('shared character uses active-course word context',()=>assert(r("example.explanation.includes('药片')")));
@@ -20,7 +20,7 @@ r(`onboardingStep=null;state.profile.setupDone=true;closeModal();state.settings.
  if(!process.argv.includes('--quick'))for(const course of ['chinese-1','chinese-2'])for(const script of ['simplified','traditional']){
   r(`switchCourse('${course}');state.settings.script='${script}';for(const c of allUniqueCards())state.cards[c.character]={seen:3,streak:2,interval:3,due:Date.now()+86400000,last:Date.now()-86400000,memoryStage:2};save()`);
   for(const page of ['lab','labskills','labalbum','labdecks','labcamp','labwrite']){r(`navigate('${page}')`);capture(course+'/'+script+'/'+page);check('page renders '+course+script+page,()=>assert(app.html().length>200))}
-  for(const lesson of r('currentCourse().lessons'))for(const mode of r("Object.keys(LAB_MODES).filter(x=>x!=='deck')")){
+  for(const lesson of r('COURSE_REGISTRY.find(c=>c.id===selectedCourseId).lessons'))for(const mode of r("Object.keys(LAB_MODES).filter(x=>x!=='deck')")){
    const started=r(`labStart('${mode}','${lesson}')`);if(!started){check('empty mode is an honest empty scope '+mode+lesson,()=>assert(['words','parts','transform','homophones'].includes(mode)));continue}
    check('course/lesson scope '+mode+lesson,()=>assert(r(`labRun.course==='${course}'&&labRun.lesson==='${lesson}'`)));
    for(let pos=0;pos<r('labRun.queue.length');pos++){

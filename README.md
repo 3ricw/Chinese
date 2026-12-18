@@ -6,12 +6,21 @@
 
 Tap **Build a greeting** to combine 你 and 好 into 你好. Then tap **Start level 1** to talk to Lin. **See my map** skips the warm-up. A green marker shows the suggested level. Tap another marker to see its lesson, then use the main button to start. **All worlds** lets you skip ahead and revisit any world. Previewing a level leaves your saved place alone.
 
-- **Chinese 1** has 40 levels across 10 worlds. **Chinese 2** has 49 levels across 12 worlds. Each course starts with four conversations, then moves into short stories. The final two worlds cover all nine Night Train episodes.
+- Follow one path through 89 levels in 22 worlds. Levels 1–4 and 41–44 are guided conversations. The remaining levels are short stories. The final two worlds cover all nine Night Train episodes.
 - A completed conversation or a perfect story check earns a stamp. You can retry and replay as often as you want. These stamps are separate from chapter mastery. Old stamps and bookmarks are preserved in the same browser profile.
 - **Course** opens textbook chapters. **More practice** includes your chapter, conversations, reading shortcuts and help. Daily Five and Lyric Room are optional. You can always return to the map from the main navigation.
 - **Read** lets you combine a reading level with Saved, Unread, New or a search. On wider screens, select the eye beside a story to preview a line and its English meaning. Opening a preview leaves your reading position alone.
 - **Lyric Room** keeps search in place while you browse. Choose a recording, search the collection or open **My songs** to filter saved tracks. Go back to return to the same artist. Tap **Aa** for larger lyrics and **Sync** to return to the current line after scrolling.
 - The layouts draw on [Apple’s guidance on buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [Google’s adaptive list and detail layouts](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts) and [W3C guidance on reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
+
+## One course and word cards
+
+**Chapters → Jump to…** opens Foundations or any lesson from 1 to 20. Choose Guided cards for a short introduction, Full chapter practice for every character or Word cards for phrases. New characters follow a teaching sequence, starting with 你 → 好 → 我 → 叫 in Greetings. Reviews can put missed items first. The chapter quiz still tests recall independently.
+
+- **Word cards** includes 482 chapter entries. Pick a lesson, read a word, then reveal its pronunciation, meaning and example. Tap the pinyin to hear the word or tap the example to hear the line. Switch between Simplified and Traditional in Settings.
+- Sets have up to five words. Due reviews appear first. Again puts the word back once within the set and schedules it in ten minutes. Independent recalls advance through 1, 3, 7, 14, 30 and 60 days. Practicing early leaves a future due date unchanged. Close the sheet to pause. Open it to resume.
+- Lessons 16–20 add 169 word entries, including 154 core items and 15 related terms, 117 additional characters, five short readings, five three-scene activities and 13 component puzzles. Vocabulary coverage was checked against [HanziStroke](https://www.hanzistroke.com/course/integrated-chinese-4th-edition-volume-2/lesson-16) and [HanziPress](https://www.hanzipress.com/flashcards/textbook/ic4/ic4-v2/ic4-v2-l16) for each lesson. This independent study material uses original examples and a custom teaching order. The supplied workbook ends at Lesson 15.
+- Stable lesson IDs and both legacy storage slots preserve old study records. Cards, the chapter list, the story map and the reading catalog span the entire course. Saved word sets are part of the progress backup under `readingDesk.wordSteps`. Run `node tests/word-steps.cjs` to verify forms, examples, reviews and saved sessions.
 
 ## Screen layout · December 2026
 
@@ -92,7 +101,7 @@ Find **Midnight Radio** in **My map → More practice → Stories & radio** or i
 
 ## Reading room · December 2026
 
-Open **Read** or choose a cover in **My map → More practice → Stories & radio**. The 81 illustrated stories span four difficulty levels and 18 scenes. **Course texts** opens the existing 76 readings across Chinese 1 and Chinese 2. On phones, **Tools → Open Arcade** opens games.
+Open **Read** or choose a cover in **My map → More practice → Stories & radio**. The 81 illustrated stories span four difficulty levels and 18 scenes. **Course texts** opens 81 chapter readings. On phones, **Tools → Open Arcade** opens games.
 
 - Choose **Board the train** under **The Night Train** in **More practice → Stories & radio** to follow a nine-episode mystery. **View route** opens the itinerary and your ticket. Collect one character per episode by answering both questions correctly. You can read episodes in any order.
 - **Listen & match** plays five words from a passage or up to ten from **My words**. Choose the written form, then see the word back in its sentence. Speech uses the device’s Mandarin voice. A meaning hint opens if speech fails. Missed words repeat on retry.
@@ -107,11 +116,11 @@ Run `node tests/ink.cjs` to check the collection, then run the regression and br
 
 ## Lantern Lane
 
-The warm-up introduces Lantern Lane. You can hear 你 and 好, combine them into 你好 and greet Lin at the street market. The guided setup presents name and companion selection before the first lesson. You can leave your name blank or study without a companion. Open **Course → Guided cards** for large character introductions, shape matching, and recall. Each chapter saves its own place. Desktop Scroll also offers Guided cards for the chapter you are studying. Choosing **I’m starting fresh** starts Chinese 1 at the market gate. Open the first world in either course or **My map → More practice → Conversations** to start or resume a conversation. Each stop teaches a few characters at a time, checks the meanings of the written forms, and rehearses the exchange before the independent conversation. The lesson remembers your exact step, including a pending answer. **Review the character lessons** reopens the preparation during a conversation or from its results.
+The warm-up introduces Lantern Lane. You can hear 你 and 好, combine them into 你好 and greet Lin at the street market. The guided setup presents name and companion selection before the first lesson. You can leave your name blank or study without a companion. Open **Course → Guided cards** for large character introductions, shape matching, and recall. Each chapter saves its own place. Desktop Scroll also offers Guided cards for the chapter you are studying. Choosing **I’m starting fresh** starts at the market gate. Open World 1 or World 11 or **My map → More practice → Conversations** to start or resume a conversation. Each stop teaches a few characters at a time, checks the meanings of the written forms, and rehearses the exchange before the independent conversation. The lesson remembers your exact step, including a pending answer. **Review the character lessons** reopens the preparation during a conversation or from its results.
 
 Choose **No pinyin**, **New words**, or **All words** in any scene. New words starts on by default and fades readings for words recognized on a first try and individual characters already familiar from spaced recall. The preference carries across scenes and both writing systems.
 
-Chinese 1 has four conversations about greetings, drinks, directions, and prices. Chinese 2 adds making plans, borrowing a book, ordering dinner, and inviting a friend out. Each scene mixes dialogue, movable word tiles, and bilingual matching. Missed turns return at the end of the scene. Passport stamps survive reloads and backups. Revisit dates advance after practice on different days. The app’s existing XP limits apply, and the character scheduler still uses separate recall checks.
+World 1 has four conversations about greetings, drinks, directions, and prices. World 11 adds making plans, borrowing a book, ordering dinner, and inviting a friend out. Each scene mixes dialogue, movable word tiles, and bilingual matching. Missed turns return at the end of the scene. Passport stamps survive reloads and backups. Revisit dates advance after practice on different days. The app’s existing XP limits apply, and the character scheduler still uses separate recall checks.
 
 Learners who know spoken Chinese or want to start at a particular class chapter can choose a short character lesson during setup. A separate shortcut on **My map** lets you resume a saved chapter lesson. Sound and reduced-motion preferences apply to the new interactions.
 

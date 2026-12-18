@@ -8,7 +8,7 @@ run("laneWelcomeSkip(laneToken);ChineseStories.library('Stories',true)");
 const stories=run("INK_STORIES"), key=run('KEY');
 assert.equal(new Set(stories.map(s=>s.id)).size,81);
 assert.equal((app.html().match(/class="ink-card"/g)||[]).length,81);
-assert.equal(run('READINGS.length'),76);
+assert.equal(run('READINGS.length'),81);
 assert.equal(run('INK_STORIES.every(s=>s.lines.every(([line])=>line.match(/[一-鿿¹]+/gu).every(k=>INK_LEXICON.has(k))))'),true);
 snap('Library');
 run("navigate('home');ChineseStories.startFive()");

@@ -47,8 +47,8 @@ test('direct lesson entry presents personalization before starting the lesson',(
   assert.equal(boot(Object.fromEntries(direct.storage)).run('onboardingStep'),null);
 });
 run("laneWelcomeNext(laneToken);trailSetupNext(trailViewToken)");
-test('starting fresh shows only the Chinese 1 route',()=>{
-  assert(overlay().includes('Chinese 1: the beginner course')&&!overlay().includes('Chinese 2'));
+test('starting fresh offers a single path',()=>{
+  assert(overlay().includes('Your first conversation')&&!overlay().includes('Chinese 2'));
   assert.equal(run("trailSetupPick('course','chinese-2',trailViewToken)"),false);
   assert.equal(run("trailSetupPick('lesson','c2-13',trailViewToken)"),false);
 });
@@ -80,8 +80,8 @@ test('replaying or skipping welcome preserves the profile and active runs',()=>a
 for (const script of ['simplified','traditional']) {
   const a=boot(), r=a.run;
   r("laneWelcomeSkip(laneToken);state.settings.script='"+script+"'");
-  for(const course of ['chinese-1','chinese-2']){
-    r("switchCourse('"+course+"','home')");
+  {
+    assert.equal(r('laneStops().length'),8);
     const ids=Array.from(r('laneStops().map(s=>s.id)'));
     for(const id of ids){
       r("laneStart('"+id+"')");shot(a,script+'/'+id+'/characters');finishPrep(r);shot(a,script+'/'+id+'/start');
@@ -174,12 +174,13 @@ test('chapter buttons open the chapter requested and keep other guided lessons p
 // Follow the shipped map with a clean learner and again with restored progress.
 const atlas = boot(), mapRun = atlas.run;
 mapRun("laneWelcomeSkip(laneToken);var seenIds=new Set()");
-for(const [course,count] of [['chinese-1',40],['chinese-2',49]]){
-  mapRun(`switchCourse('${course}','home');navigate('home')`);
+{
+  const course='mandarin',count=89;
+  mapRun(`navigate('home')`);
   test(course+' has one ordered, playable map and safe previews',()=>{
     assert.equal(mapRun("Journey.all().length"),count);
     assert(mapRun("Journey.all().every((l,i)=>l.n===i+1&&l.item&&!seenIds.has(l.id)&&seenIds.add(l.id))"));
-    assert(mapRun("Journey.all().slice(0,4).every(l=>l.scene&&l.item.course===selectedCourseId)"));
+    assert(mapRun("Journey.all().filter(l=>l.scene).map(l=>l.n).join()==='1,2,3,4,41,42,43,44'"));
     const before=mapRun("JSON.stringify([laneData(),rxDesk().ink,bx.xp,state.activity])");
     mapRun("Journey.all().forEach(l=>Journey.board(l.id))");
     assert.equal(mapRun("JSON.stringify([laneData(),rxDesk().ink,bx.xp,state.activity])"),before);
@@ -189,12 +190,12 @@ for(const [course,count] of [['chinese-1',40],['chinese-2',49]]){
 test('each existing story and scene occurs exactly once',()=>{
   assert(mapRun("seenIds.size===89&&[...INK_STORIES,...LANE_SCENES].every(s=>seenIds.has(s.id))"));
 });
-test('the two courses remember separate level positions through a reload',()=>{
+test('one path remembers the latest level without losing earlier pauses',()=>{
   mapRun("Journey.open('meeting');switchCourse('chinese-1','home');Journey.open('ink-1');ChineseStories.jump(2);navigate('home')");
   const copy=boot(Object.fromEntries(atlas.storage));
   assert(copy.run("Journey.next().id==='ink-1'&&rxDesk().ink.pos['ink-1']===2"));
-  assert(copy.run("switchCourse('chinese-2','home');Journey.next().id==='meeting'"));
-  assert(copy.run("Journey.open('gate');currentView==='home'"));
+  assert(copy.run("switchCourse('chinese-2','home');Journey.next().id==='ink-1'&&lanePreparing('meeting')"));
+  assert(copy.run("Journey.open('gate');currentView==='lane'&&laneSceneId==='gate'"));
 });
 test('story checks advance the route only on success and keep earlier levels open',()=>{
   mapRun("Journey.open('ink-1');ChineseStories.check();ChineseStories.answer(0);ChineseStories.next()");
@@ -209,11 +210,11 @@ test('story checks advance the route only on success and keep earlier levels ope
   assert(mapRun("document.getElementById('ink-page').innerHTML.includes('Level 5 complete')"));
   assert.equal(boot(Object.fromEntries(atlas.storage)).run("Journey.next().n"),6);
 });
-test('all levels cleared offers a course change or replay with no fabricated XP',()=>{
+test('one continuous path offers replay after all levels',()=>{
   mapRun("navigate('home');Journey.all().forEach(l=>l.scene?laneStamp(l.id):rxDesk().ink.done.includes(l.id)||rxDesk().ink.done.push(l.id))");
-  assert(mapRun("!Journey.next()&&Journey.board().includes('Explore Chinese 2')"));
+  assert(mapRun("Journey.all().every(l=>Journey.marked(l))"));
   const previous=mapRun("bx.xp");
-  mapRun("Journey.changeCourse();Journey.all().forEach(l=>l.scene?laneStamp(l.id):rxDesk().ink.done.push(l.id));laneData().runs={}");
+  mapRun("laneData().runs={}");
   assert(mapRun("!Journey.next()&&Journey.board().includes('Replay a world')"));
   assert.equal(mapRun("bx.xp"),previous);
   assert.deepEqual(atlas.errors,[]);

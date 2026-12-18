@@ -23,7 +23,7 @@ let passed=0;const checks=[];function test(name,f){f();checks.push(name);passed+
  target.run("switchCourse('chinese-1');resumeSession()");test('imported C1 resume runs',()=>assert.equal(target.run('session.id'),'1'));
  target.run("switchCourse('chinese-2');resumeSession()");test('imported C2 resume runs',()=>assert.equal(target.run('session.id'),'c2-14'));
  const b=boot(),q=b.run;q("state.profile.setupDone=true;onboardingStep=null;closeModal();switchCourse('chinese-2');state.cards['片']={seen:2,streak:1,interval:1,due:Date.now()+86400000,last:Date.now()}");
- test('Arcade top-up respects Chinese 2',()=>assert(q("bxCards().every(c=>c.lesson.startsWith('c2-'))")));
+ test('Arcade top-up uses the combined course',()=>assert(q("bxCards().length&&bxCards().every(c=>currentCourse().lessons.includes(c.lesson))")));
  q("for(const c of CARDS.filter(c=>!c.lesson.startsWith('c2-')||c.lesson==='c2-11'))state.cards[c.character]={seen:3,streak:2,interval:3,due:Date.now()+86400000,last:Date.now()-86400000};bx.scope='c2-11'");
  // Explicit chapter scope supplies that course's introduced vocabulary; previously studied characters support sentences.
  for(const type of ['Tone','Sentence','Match','Typing','Speak','Strokes'])test('Chinese 2 '+type+' pool available',()=>assert(q('!!bxBuild'+type+'()?.length')));
@@ -32,9 +32,9 @@ let passed=0;const checks=[];function test(name,f){f();checks.push(name);passed+
  q("navigate('home');navigate('learn');openScrollQuickAccess();navigate('arcade');bxStart('tone')");
  test('no automatic speech on navigation or Tone Trainer',()=>assert.equal(speech,0));
  q("navigate('home');trainCompanion('reading')");
- test('companion reading recommendation stays in selected course',()=>assert(q("activeReading.startsWith('c2-')&&selectedCourseId==='chinese-2'")));
+ test('companion reading recommendation opens a published reading',()=>assert(q("courseReadings().some(r=>activeReading===r.id)")));
  q("navigate('home');state.cards={};trainCompanion('memory')");
- test('companion first practice stays in selected course',()=>assert.equal(q('session.id'),'c2-11'));
+ test('companion first practice starts at foundations',()=>assert.equal(q('session.id'),'I'));
  test('C2 chapter labels are human-readable',()=>assert.equal(q("lessonLabel('c2-11')"),'Lesson 11'));
  test('invalid course switch does nothing',()=>{const id=q('selectedCourseId');q("switchCourse('not-a-course')");assert.equal(q('selectedCourseId'),id)});
  test('repeated switch does not change rewards',()=>{const xp=q('state.companion.xp');for(let i=0;i<5;i++)q("switchCourse('chinese-1');switchCourse('chinese-2')");assert.equal(q('state.companion.xp'),xp)});

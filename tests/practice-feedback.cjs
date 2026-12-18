@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 r("onboardingStep=null;state.profile.setupDone=true;closeModal();state.settings.soundEffects=false;window.HanziWriter={create(){return {cancelQuiz(){},pauseAnimation(){},quiz(){return Promise.resolve()}}}};for(const c of allUniqueCards())state.cards[c.character]={seen:2,streak:2,interval:3,due:Date.now()+86400000,last:Date.now()-86400000,memoryStage:2}");
 for(const course of ['chinese-1','chinese-2'])for(const script of ['simplified','traditional']){
  r(`switchCourse('${course}');state.settings.script='${script}'`);
- for(const lesson of r('currentCourse().lessons'))for(const mode of r("Object.keys(LAB_MODES).filter(m=>m!=='deck')")){
+ for(const lesson of r('COURSE_REGISTRY.find(c=>c.id===selectedCourseId).lessons'))for(const mode of r("Object.keys(LAB_MODES).filter(m=>m!=='deck')")){
   if(!r(`labStart('${mode}','${lesson}')`))continue;
   for(const correct of [true,false]){r(`labRun.feedback={correct:${correct},helped:false,chosen:0,xp:0};renderLabRun()`);assert(app.html().includes('lab-answer-feedback'));checks++;views.push({name:course+'/'+script+'/'+lesson+'/'+mode+'/feedback-'+correct,html:app.html()})}
   r('labRun.pos=labRun.queue.length;labRun.done=true;renderLabRun()');assert(app.html().includes('Run complete'));checks++;views.push({name:course+'/'+script+'/'+lesson+'/'+mode+'/complete',html:app.html()});

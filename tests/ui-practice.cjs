@@ -18,7 +18,7 @@ check('Tools retain direct Review and chapter practice',()=>{for(const token of 
 check('Tools has one Review destination',()=>assert.equal((app.html().match(/<strong>Review(?:<| )/g)||[]).length,1));
 check('no render starts audio',()=>assert.equal(r('utterances.length'),0));
 // Story explanations cite actual source text rather than just repeating the translation.
-check('48 feedback records link to the correct original scene',()=>assert(r("Object.keys(ADVENTURE_FEEDBACK).length===48&&ADVENTURE_EPISODES.every(e=>e.scenes.every((s,i)=>{const f=ADVENTURE_FEEDBACK[e.id+'#'+i];return f&&s.zh.includes(f.evidence)&&f.explanation&&f.replyExplanation}))")));
+check('63 feedback records link to the correct original scene',()=>assert(r("Object.keys(ADVENTURE_FEEDBACK).length===63&&ADVENTURE_EPISODES.every(e=>e.scenes.every((s,i)=>{const f=ADVENTURE_FEEDBACK[e.id+'#'+i];return f&&s.zh.includes(f.evidence)&&f.explanation&&f.replyExplanation}))")));
 for(const mode of ['story','dialogue']){r(`labStart('${mode}','1');labAnswer(labCurrent().correct)`);capture(mode+'/evidence');check('evidence and reason visible '+mode,()=>{const q=r('labCurrent()');assert(app.html().includes(q.explanation.replace(/&/g,'&amp;')));assert(app.html().includes('<blockquote lang="zh">'))})}
 // Spatial construction, partial correction, and preview assistance.
 r("state.settings.script='simplified';labStart('parts','I');var shape=labShapePool('parts','I').find(x=>x.layout==='enclosure');labStart('parts','I',{items:[shape.id]});labPart(0)");capture('parts/enclosure-partial');

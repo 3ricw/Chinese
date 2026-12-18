@@ -11,8 +11,8 @@ check('all saved palette IDs remain registered',()=>equal(r('Object.keys(PALETTE
 for(const view of ['home','learn','read','review','tools','common','settings','lab','labdecks']){r(`navigate('${view}')`);check('course selector remains available in '+view,()=>assert(!app.nodes.get('course-selector').hidden))}
 r("startSession('all','1')");check('course selector stays hidden during recall',()=>assert(app.nodes.get('course-selector').hidden));r("navigate('lab');labStart('sound','1')");check('course selector stays hidden during a chapter run',()=>assert(app.nodes.get('course-selector').hidden));r("navigate('home')");
 designViews.push({name:'workbook/course-selector-1',html:r('axCourseSeg()')});
-check('segmented control reports the actual selected course',()=>assert(r("axCourseSeg().includes('aria-pressed=\"true\"')&&axCourseSeg().includes('Chinese 2')")));
-r("axSwitchCourse('chinese-2')");designViews.push({name:'workbook/course-selector-2',html:r('axCourseSeg()')});check('course switch keeps Home when started there',()=>assert(r("selectedCourseId==='chinese-2'&&currentView==='home'")));r("navigate('read');axSwitchCourse('chinese-1')");check('course switch returns another browsing view to its course',()=>assert(r("selectedCourseId==='chinese-1'&&currentView==='learn'")));
+check('direct chapter and word controls replace volume selection',()=>assert(r("axCourseSeg().includes('Chapters')&&axCourseSeg().includes('Word cards')&&!axCourseSeg().includes('Chinese 2')")));
+r("navigate('learn')");designViews.push({name:'workbook/shortcuts',html:r('axCourseSeg()')});check('one chapter view shows the whole course',()=>assert(r("courseChapters().length===21&&currentView==='learn'")));
 // Home renders the hierarchy directly; essential actions need no observer pass.
 for(const course of ['chinese-1','chinese-2']){
  r(`switchCourse('${course}');navigate('home')`);const home=app.html(),more=r('rxHomeMoreMarkup()');

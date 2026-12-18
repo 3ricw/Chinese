@@ -1,4 +1,4 @@
-// Run both courses through their normal answer handlers and reload at checkpoints.
+// Run the full path through their normal answer handlers and reload at checkpoints.
 const assert = require('node:assert/strict');
 const {boot} = require('./runtime.cjs');
 
@@ -45,20 +45,21 @@ function finishStory(run) {
 for (const script of ['simplified', 'traditional']) {
   let app = boot();
   app.run(`laneWelcomeSkip(laneToken); state.settings.script='${script}'`);
-  for (const [course, total] of [['chinese-1', 40], ['chinese-2', 49]]) {
-    app.run(`switchCourse('${course}', 'home')`);
+  {
+    const total=89, course='Mandarin';
     for (let n = 1; n <= total; n++) {
       const {run} = app;
       const id = run('Journey.next()?.id');
+      const isChat = n<=4 || (n>=41 && n<=44);
       const label = `${script} ${course} level ${n} (${id})`;
       assert.equal(run('state.settings.script'), script, label);
       assert.equal(run('Journey.next()?.n'), n, label);
-      assert.equal(run('Journey.next().scene'), n <= 4, label);
+      assert.equal(run('Journey.next().scene'), isChat, label);
       run('Journey.open(Journey.next().id)');
-      if (n <= 4) finishConversation(run);
+      if (isChat) finishConversation(run);
       else finishStory(run);
       assert(run(`Journey.marked(Journey.get('${id}'))`), 'Missing stamp for ' + label);
-      const panel = n <= 4 ? app.html() : app.nodes.get('ink-page').innerHTML;
+      const panel = isChat ? app.html() : app.nodes.get('ink-page').innerHTML;
       assert(panel.includes('Back to my map'), label);
       if (n < total) assert(panel.includes(`Journey.open('${run('Journey.next().id')}')`), label);
       if (n % 10 === 0 || n === total) {

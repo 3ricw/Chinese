@@ -1,0 +1,32 @@
+html.ax #overlay .word-steps{display:grid;gap:12px;min-width:0;text-align:left;overflow-wrap:anywhere}
+.word-steps>*{min-width:0;max-width:100%}
+.word-steps header,.ws-count,.ws-buttons{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.word-steps header h2{margin:0!important}
+.word-steps select{width:100%;font-size:16px}
+.ws-count,.ws-line small,.ws-example small{color:var(--muted);font-size:14px}
+.ws-track{background:var(--fill);height:6px;border-radius:9px;overflow:hidden}
+.ws-track i{display:block;height:100%;background:var(--green)}
+.ws-face,.ws-intro{padding:clamp(12px,3vh,30px) 12px;text-align:center;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at top,var(--soft),transparent 85%)}
+.ws-face strong{display:block;font-size:min(64px,calc(62vw / var(--chars)),calc(330px / var(--chars)));line-height:1.45}
+.ws-face .textbtn,.ws-face h3{font-size:18px;margin:0!important}
+.ws-example{background:transparent;border:0;border-top:1px solid var(--line);margin-top:14px;width:100%;padding:12px 0 0;color:var(--ink);font:inherit;font-size:19px;line-height:1.55;cursor:pointer}
+.ws-example svg,.word-link svg{height:17px;width:17px;vertical-align:middle}
+.ws-example b,.ws-intro i{color:var(--green)}
+.ws-example small,.ws-line small{display:block;font-size:14px;margin-top:4px}
+.ws-buttons button{flex:1;white-space:normal}
+.ws-buttons button.primary{flex:1.5}
+.ws-intro p,.ws-face p{margin:6px 0!important;color:var(--muted)}
+.ws-intro div{font-size:23px;line-height:1.75;margin-top:10px}
+.ws-intro i{padding-inline:5px;font-size:16px;font-style:normal}
+.ws-line{display:grid;grid-template-columns:40% auto;align-items:center;gap:10px;border-top:1px solid var(--line);padding-block:10px}
+.ws-line b{font-size:21px}
+.word-steps summary{color:var(--green);padding-block:12px;cursor:pointer}
+html.ax #view .word-launch,.word-steps button{min-height:44px}
+html.ax #view .jy-answer .word-link{font-size:16px;color:var(--green);min-height:44px}
+@media(max-height:680px){html.ax #overlay .word-steps{gap:6px}.ws-face{padding:8px}.ws-face strong{font-size:min(44px,calc(60vw / var(--chars)))}}
+
+html.ax #view .chapter-jump{width:auto;max-width:44%;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--green);min-height:44px;padding:5px 8px;cursor:pointer;font:550 16px/1.25 var(--font-ui)}
+html.ax #view .chapter-jump option{color:var(--ink);background:var(--panel)}
+html.ax #overlay .word-steps .ws-face{background:linear-gradient(145deg,var(--fill),transparent),var(--panel)}
+html.ax #overlay .word-steps .ws-face strong{color:var(--ink);font-weight:600}
+html.ax #overlay .word-steps .ws-example b{font-weight:650}

@@ -49,7 +49,7 @@ const choiceTurn=r('rxFindTurn');r("rxFindKey({key:'Enter',preventDefault(){},st
 check('Enter opens the selected activity rather than a character',()=>assert.equal(r('currentView'),'scroll'));
 const scroll=r('JSON.stringify(state.scrollSession)');r(`rxChooseFind(${choiceTurn},1)`);check('duplicate activity clicks are ignored',()=>assert.equal(r('JSON.stringify(state.scrollSession)'),scroll));
 r("navigate('home');switchCourse('chinese-2');openQuickLookup();rxSetFindType('readings')");
-check('reading recommendations belong to the selected course',()=>assert(r("rxFindRows.length>0&&rxFindRows.every(x=>x.kind==='readings'&&x.key.startsWith('c2-'))")));
+check('reading recommendations are part of the unified library',()=>assert(r("rxFindRows.length>0&&rxFindRows.every(x=>x.kind==='readings'&&courseReadings().some(row=>row.id===x.key))")));
 views.push({name:'study-flow/course-reading-search',html:app.nodes.get('flow-lookup-results').innerHTML});
 r("updateQuickLookup('比');rxSetFindType('characters')");check('Chinese 2 character lookup retains stable shared keys',()=>assert(r("rxFindRows.some(x=>x.key==='比')")));
 r("rxSetFindType('words');updateQuickLookup('因为')");check('shared common words stay available in Chinese 2',()=>assert(r('rxFindRows.length>0')));
