@@ -374,6 +374,39 @@ def check_songs(page, engine, artifacts, label):
 
 
 
+def check_reading_placement(page, artifacts, label):
+    page.get_by_role('button', name='I know the sounds').click()
+    page.locator('.jy-setup-actions .primary').click()
+    lesson = page.locator('#jy-lesson')
+    lesson.select_option('3')
+    start = page.get_by_role('button', name='Check my reading')
+    start.click()
+    page.keyboard.press('1')
+    assert page.evaluate('trailDraft.test.answers.length') == 1
+    page.keyboard.press('Escape')
+    expect(lesson).to_have_value('3')
+    start.click()
+    expect(page.locator('.jy-glyph')).to_be_focused()
+    page.screenshot(path=artifacts/f'{label}-placement.png')
+    for _ in range(15):
+        if not page.locator('.jy-glyph').count():
+            break
+        expect(page.locator('.jy-meanings button')).to_have_count(4)
+        assert page.locator('.jy-check').evaluate('e => e.scrollWidth <= e.clientWidth + 1')
+        # This reader recognizes material up to and including Lesson 12.
+        answer = page.evaluate('trailDraft.test.index <= 12 ? trailDraft.test.card.meaning : null')
+        if answer:
+            page.locator('.jy-meanings').get_by_role('button', name=answer, exact=True).click()
+        else:
+            page.locator('.jy-unsure').click()
+    expect(page.locator('.jy-check h1')).to_contain_text('Lesson 13')
+    page.screenshot(path=artifacts/f'{label}-placement-result.png')
+    page.get_by_role('button', name='Use Lesson 13').click()
+    expect(lesson).to_have_value('c2-13')
+    assert page.evaluate("!Object.keys(state.cards).length && !trailRun() && Journey.next().n === 1")
+    page.get_by_role('button', name='Previous step').click()
+
+
 def run(engine, url, artifacts):
     artifacts.mkdir(parents=True, exist_ok=True)
     browser = engine.launch()
@@ -417,6 +450,7 @@ def run(engine, url, artifacts):
                 expect(page.locator('.ln-first-reply rt')).to_have_count(0)
                 page.get_by_role('radio',name='New words',exact=True).check()
                 page.get_by_role('button', name='Choose a starting point').click()
+                check_reading_placement(page, artifacts, label)
                 page.get_by_role('button', name='I’m starting fresh', exact=False).click()
                 page.locator('.jy-setup-actions .primary').click()
                 expect(page.get_by_role('heading',name='Your first conversation')).to_be_visible()

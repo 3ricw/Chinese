@@ -221,6 +221,83 @@ test('one continuous path offers replay after all levels',()=>{
 });
 
 
+test('reading placement covers every boundary without grading the learner',()=>{
+  const app=boot(), r=app.run, overlay=()=>app.nodes.get('overlay').innerHTML;
+  r("laneWelcomeSetup(laneToken);trailSetupPick('intent','spoken',trailViewToken);trailSetupNext(trailViewToken)");
+  assert(overlay().includes('Check my reading') && overlay().includes('id="jy-lesson"'));
+  const snapshot=()=>r('JSON.stringify([state,bx,selectedCourseId])');
+  const saved=Object.fromEntries(app.storage), before=snapshot();
+  r('readingStart(trailViewToken);var oldView=trailViewToken;readingAnswer(-1,oldView);readingAnswer(0,oldView);readingAnswer(4,trailViewToken)');
+  assert.equal(r('trailDraft.test.answers.length'),1);
+  r('readingExit(trailViewToken)');
+  assert.equal(snapshot(),before);
+  assert.deepEqual(Object.fromEntries(app.storage),saved);
+  for(const script of ['simplified','traditional']){
+    r("state.settings.script='"+script+"'");
+    const start=snapshot();
+    // Model every possible first unfamiliar lesson. Force a tie-break
+    // in each round and sometimes pick a wrong meaning instead of passing.
+    for(let boundary=0;boundary<=21;boundary++){
+      r("readingStart(trailViewToken)");
+      const seen=new Set();
+      while(!r('trailDraft.test.result')){
+        const test=r('trailDraft.test');
+        const glyph=r('han(trailDraft.test.card)');
+        assert(overlay().includes('>'+glyph+'<')&&!overlay().includes('speak('));
+        assert(!seen.has(glyph) && seen.size<15);
+        seen.add(glyph);
+        assert.equal(new Set(test.choices.map(c=>c.meaning)).size,4);
+        const correct=test.choices.indexOf(test.card);
+        assert(correct>=0);
+        const n=test.hits+test.misses;
+        const choice=n===0 ? (correct+1)%4 : n===1||test.index<boundary ? correct : -1;
+        r('readingAnswer('+choice+',trailViewToken)');
+      }
+      assert.equal(r('trailDraft.test.result'),r('currentCourse().lessons['+Math.min(boundary,20)+']'));
+      assert(!overlay().includes('c2-'));
+      assert.equal(snapshot(),start);
+      assert.deepEqual(Object.fromEntries(app.storage),saved);
+    }
+    r('readingExit(trailViewToken)');
+  }
+  r("readingStart(trailViewToken);while(!trailDraft.test.result)readingAnswer(-1,trailViewToken)");
+  assert.equal(r('trailDraft.test.result'),'I');
+  r("readingStart(trailViewToken);while(!trailDraft.test.result)readingAnswer(trailDraft.test.choices.indexOf(trailDraft.test.card),trailViewToken);readingExit(trailViewToken,true)");
+  assert.equal(r('trailDraft.lesson'),'c2-20');
+  assert.deepEqual(Object.fromEntries(app.storage),saved);
+  r("trailSetupPick('lesson','3',trailViewToken);trailSetupNext(trailViewToken);trailSetupNext(trailViewToken)");
+  assert.equal(r('trailRun().lesson'),'3');
+  assert.deepEqual(app.errors,[]);
+});
+
+test('returning readers keep their map, reviews and paused cards across placement and reload',()=>{
+  const app=boot(), r=app.run;
+  r(`laneWelcomeSkip(laneToken);Journey.note('ink-1');laneStamp('gate');
+    trailBegin('3');trailNext(trailRun().id,0,trailViewToken);trailPause();
+    trailSetup(false);trailSetupPick('intent','spoken',trailViewToken);trailSetupNext(trailViewToken)`);
+  const before=r('JSON.stringify([state,bx])'), saved=Object.fromEntries(app.storage);
+  const finish=`readingStart(trailViewToken);
+    while(!trailDraft.test.result)readingAnswer(trailDraft.test.index<7?trailDraft.test.choices.indexOf(trailDraft.test.card):-1,trailViewToken);
+    readingExit(trailViewToken,true)`;
+  r(finish);
+  assert.equal(r('trailDraft.lesson'),'7');
+  assert.equal(r('JSON.stringify([state,bx])'),before);
+  assert.deepEqual(Object.fromEntries(app.storage),saved);
+  r('trailSetupSkip(trailViewToken)');
+  assert.equal(r('trailRun().pos'),1);
+  r("trailSetup(false);trailSetupPick('intent','spoken',trailViewToken);trailSetupNext(trailViewToken)");
+  const old=r('trailRun().id');
+  r(finish+';trailSetupNext(trailViewToken);trailSetupNext(trailViewToken)');
+  assert.equal(r('trailRun().lesson'),'7');
+  const copy=boot(Object.fromEntries(app.storage));
+  assert.equal(copy.run("trailData().runs['3'].id"),old);
+  assert.equal(copy.run("trailData().runs['3'].pos"),1);
+  assert.equal(copy.run("rxDesk().pathLast"),'ink-1');
+  assert.equal(copy.run("Journey.all().filter(Journey.marked).length"),1);
+  assert.equal(copy.run("Object.keys(state.cards).length"),0);
+  assert.deepEqual(copy.errors,[]);
+});
+
 const folder=path.join(__dirname,'results');fs.mkdirSync(folder,{recursive:true});
 fs.writeFileSync(path.join(folder,'lantern-lane-views.json'),JSON.stringify(views));
 fs.writeFileSync(path.join(folder,'lantern-lane.json'),JSON.stringify({checks:checks.length,failed:0}));

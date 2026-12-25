@@ -13,6 +13,14 @@ Tap **Build a greeting** to combine 你 and 好 into 你好. Then tap **Start le
 - **Lyric Room** keeps search in place while you browse. Choose a recording, search the collection or open **My songs** to filter saved tracks. Go back to return to the same artist. Tap **Aa** for larger lyrics and **Sync** to return to the current line after scrolling.
 - The layouts draw on [Apple’s guidance on buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [Google’s adaptive list and detail layouts](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts) and [W3C guidance on reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
 
+## Already speak Chinese?
+
+Choose **Choose a starting point → I know the sounds → Continue → Check my reading**. You can also pick any lesson yourself. To try again later, open **More practice → My chapter → Character practice → My route** and choose **I know the sounds**.
+
+- Match one character to its English meaning in your chosen script, or tap **I’m not sure**. There’s no audio, pinyin or timer. On a keyboard, use 1–4 for answers or Escape to return to the lesson picker.
+- Starting at Lesson 5, two correct answers move the check later and two misses move it earlier. A split gets a third question. Up to five rounds sample Foundations and Lessons 1–20. This estimates where to practice, and assumes later chapters are generally harder.
+- Review the characters you missed with their readings. **Use Lesson…** fills in the picker. You can change it before starting guided cards. Answers disappear when you leave the check. No XP, mastery, reviews, map stamps or bookmarks change from taking it.
+
 ## One course and word cards
 
 **Chapters → Jump to…** opens Foundations or any lesson from 1 to 20. Choose Guided cards for a short introduction, Full chapter practice for every character or Word cards for phrases. New characters follow a teaching sequence, starting with 你 → 好 → 我 → 叫 in Greetings. Reviews can put missed items first. The chapter quiz still tests recall independently.
