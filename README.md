@@ -33,6 +33,8 @@ Choose **Choose a starting point → I know the sounds → Continue → Check my
 ## Screen layout · December 2026
 
 - On phones, Lyric Room uses the full screen. Tap the house to return to **My map** or the back arrow to return to the song list. The lyrics scroll separately. Turn off **Follow** to browse at your own pace.
+- Under the lyrics you can move by line, repeat a line, slow the song to 0.75× or 0.5×, or turn on **Line by line** to pause after each one. On a keyboard: space plays, ← and → change line, **R** repeats and **L** toggles Line by line. **Pinyin** switches between all words, new words only and off.
+- YouTube can't play when `index.html` is opened as a file. On a Mac, double-click **Open Chinese App.command** to run the app at `http://localhost:8765/`. Progress is stored separately for each address, so use **Settings** to export a backup and import it there.
 - On wide screens the player sits beside the lyrics. The controls and the active line adjust when you rotate your phone or resize the window.
 - **My map** puts the next level first. Open More practice for additional activities. Course, Reading and Dictionary keep their controls above the lists. Expanded panels, long passages and larger text can still scroll.
 - **Your progress** opens an overview with separate Activity, Chapters and Awards views. In Arcade, open **Daily quests** for the full list. On very short screens, switch courses on the Course tab.
