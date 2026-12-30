@@ -79,7 +79,7 @@ Choose **Lyric Room** on **My map** or in the reading library. Type a title or a
 - The suggested songs below the search box are shortcuts. For example, try **晴天** or type **qing tian**. A shortcut opens the player while searching for lyrics. The local suggestions recognize simplified and traditional characters, pinyin and selected English names.
 - The app matches 327 recordings by title and artist to specific YouTube recordings. Press play in the embedded player. Where available, a second recording is tried if the first embed fails. Some videos restrict playback. A music video can start later than the studio track.
 - For a song without a built-in video, choose where to play it: open YouTube Music, YouTube or Spotify, copy the song’s link and paste it. The song plays here with its lyrics, and the link is remembered in this browser and in backups. Pasting a song link into the search box looks up its title with that service, then finds the lyrics. Spotify may play only a preview unless you are logged in to Spotify in the same browser. Lyrics can’t follow a preview.
-- **Catch the word** plays a line with one word hidden. Pick what you heard. Six words, three hearts and up to three stars per song. Stars and links are saved as optional `stars` and `links` entries under `readingDesk.ink.music`. The game never changes lesson progress.
+- **Spot the word** plays a line with one word hidden. Pick what you heard. Six words, three hearts and up to three stars per song. Stars and links are saved as optional `stars` and `links` entries under `readingDesk.ink.music`. The game never changes lesson progress.
 - **You can read N%** counts the characters in a song that you have already learned in the course.
 - **Try 窗外** opens a 50-second original instrumental with eight timed Mandarin lines and optional English translations. Press play in the audio controls. The first line starts five seconds in.
 - Expand **Use a specific video, file or your own lyrics** only if needed. Choose a YouTube link or a local recording, enter the song name and select **Find lyrics for this song**. Picking a result uses your chosen player. Alternatively import UTF-8 TXT or LRC, or paste text you have permission to use. A saved local recording needs to be reselected when reopening it. Audio stays on the device.
@@ -90,13 +90,21 @@ Choose **Lyric Room** on **My map** or in the reading library. Type a title or a
 
 Word matching prefers the longest known phrase from course, story and additional music vocabulary. Individual character readings and glosses draw on an adapted subset of [Unicode Unihan 15.1](assets/music-characters-d432bb55abc5.json) with its license and notice included. Segmentation and pronunciation can be ambiguous. English translations for whole lines are supplied only for 窗外. No commercial song lyrics or recordings are bundled.
 
+## Pixel style and companions · December 2026
+
+The whole app uses one pixel style: square frames, 12×12 icons, block progress bars and an original pixel typeface, **Lantern Pixel**, for English headings and buttons. Chinese text, pinyin in lessons and longer reading stay in ordinary clear typefaces. The jade 中 mark is the logo, browser icon and home-screen icon.
+
+The dragon, phoenix and turtle are drawn in code by `pixel-pals.js`, with three growth stages each. The companion you choose walks beside you on My map, says a short Chinese line on Home (tap for pinyin and English), and reacts in lessons, Daily Five, stories and the Lyric Room. It never uses a character from a paused question. Turn off **Companion mode** in Settings to remove it everywhere. Companion choice, level, XP and badges are saved as before.
+
+The typeface was drawn for this app and is embedded in `pixel-ui.css`.
+
 ## Pixel world map · December 2026
 
 My map draws each of the 22 worlds as a pixel-art scene: its own ground, trees, water, weather and shops. Each level is a shop with its character on the sign: gold is next, red is cleared, cream is still to do. Tap a shop and the traveller walks there. The arrows move between worlds and **Map** opens the whole island. Dark mode turns every world to night. All art is drawn in code by `pixel-map.js`, with no image files. The buttons, levels and saves are the same as before. With animations off or reduced motion, the scene stays still.
 
 ## Game feel · December 2026
 
-Levels open with a practice-square transition. Correct answers burst and build a combo, a newly read character is “caught”, and finished rounds rain characters. **My characters** on My map lists every course character and the ones you have read without help. Effects only watch results: they never change answers, progress or saves. They stop when animations are off in Settings or the device asks for reduced motion.
+Levels open with a practice-square transition. Correct answers burst and build a combo, a newly read character joins **My characters**, and finished rounds rain characters. **My characters** on My map lists every course character and the ones you have read without help. Effects only watch results: they never change answers, progress or saves. They stop when animations are off in Settings or the device asks for reduced motion.
 
 ## Daily Five and responsive reading · December 2026
 
