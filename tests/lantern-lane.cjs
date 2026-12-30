@@ -15,6 +15,61 @@ function finishPrep(run) {
   }`);
   assert.equal(run('lanePrepLive(laneToken)'),null);
 }
+test('a first visit asks one small question at a time and brings a companion by default',()=>{
+  const a=boot(),q=a.run,html=()=>a.nodes.get('overlay').innerHTML,count=re=>(html().match(re)||[]).length;
+  assert.equal(q('onboardingStep'),'lane-welcome');
+  assert(html().includes('Choose your companion'));assert.equal(count(/class="wl-pal"/g),3);
+  assert.equal(count(/aria-pressed="true"/g),1);assert(!html().includes('<input'));
+  q("var stale=laneToken;laneWelcomePal('turtle',laneToken);laneWelcomePal('phoenix',stale);laneWelcomePal('cat',laneToken)");
+  assert.equal(q('laneWelcomeDraft.pal'),'turtle');assert(html().includes('慢慢来。'));
+  assert.equal(q('state.companion.starter'),null);
+  q('laneWelcomeStep(1,laneToken)');assert.equal(count(/class="wl-choice"/g),2);
+  q("laneWelcomeForms('traditional',laneToken)");
+  assert.equal(q('state.settings.script'),'traditional');assert.equal(count(/class="wl-choice"/g),3);
+  q('laneWelcomeStep(0,laneToken)');assert(html().includes('慢慢來。'));
+  q('laneWelcomeStep(2,laneToken);laneWelcomeBegin(laneToken)');
+  assert(q("currentView==='lane'&&laneSceneId==='gate'&&state.profile.setupDone&&state.companion.enabled&&state.companion.starter==='turtle'&&state.companion.roster.turtle.xp===0"));
+  assert.equal(q('bx.xp'),0);assert.equal(q('Object.keys(state.cards).length'),0);
+  assert(boot(Object.fromEntries(a.storage)).run("onboardingStep===null&&state.companion.starter==='turtle'&&state.settings.script==='traditional'"));
+  assert.deepEqual(a.errors,[]);
+});
+test('skipping the welcome still brings the highlighted companion',()=>{
+  const a=boot();a.run('laneWelcomeSkip(laneToken)');
+  assert(a.run("currentView==='home'&&state.profile.setupDone&&state.companion.enabled&&state.companion.starter==='dragon'"));
+});
+test('class and speaking learners reach their lesson without a second setup',()=>{
+  const a=boot(),q=a.run,html=()=>a.nodes.get('overlay').innerHTML;
+  q('laneWelcomeStep(2,laneToken);laneWelcomeClass(laneToken)');
+  assert(html().includes('Pick your first lesson')&&html().includes('id="jy-lesson"')&&!html().includes('jy-paces'));
+  const again=boot(Object.fromEntries(a.storage));
+  assert(again.run("onboardingStep==='trail'&&trailDraft.quick&&trailDraft.step===1"));
+  q('trailSetupBack(trailViewToken)');assert(html().includes('How much can you read?'));
+  q("laneWelcomeClass(laneToken);trailSetupPick('lesson','c2-13',trailViewToken);trailSetupNext(trailViewToken)");
+  assert(q("currentView==='trail'&&trailRun().lesson==='c2-13'&&selectedCourseId==='chinese-2'&&state.companion.starter==='dragon'"));
+  const b=boot(),v=b.run;
+  v('laneWelcomeStep(2,laneToken);laneWelcomeSpoken(laneToken)');assert(v('!!trailDraft.test'));
+  v("while(!trailDraft.test.result)readingAnswer(-1,trailViewToken);var suggested=trailDraft.test.result;readingUse(trailViewToken)");
+  assert(v("currentView==='trail'&&trailRun().lesson===suggested&&state.profile.setupDone&&!Object.keys(state.cards).length"));
+  assert.deepEqual([...a.errors,...b.errors],[]);
+});
+test('companions switched off by the old welcome are offered once; a chosen off stays off',()=>{
+  const a=boot();a.run('laneWelcomeSkip(laneToken);save()');
+  const load=change=>{
+    const data=Object.fromEntries(a.storage);let hit=0;
+    for(const [key,value] of Object.entries(data)){
+      let raw;try{raw=JSON.parse(value)}catch{continue}
+      if(raw?.companion){change(raw.companion);data[key]=JSON.stringify(raw);hit++}
+    }
+    assert(hit);return boot(data);
+  };
+  const off=c=>{c.starter=null;c.originalStarter=null;c.roster={};c.enabled=false};
+  assert(load(off).run('state.companion.enabled&&!state.companion.starter&&onboardingStep===null'));
+  assert(load(c=>{off(c);c.optedOut=true}).run('!state.companion.enabled'));
+  assert(load(c=>{c.enabled=false}).run("!state.companion.enabled&&state.companion.starter==='dragon'"));
+  a.run('setCompanionMode(false)');
+  assert(boot(Object.fromEntries(a.storage)).run('!state.companion.enabled&&state.companion.optedOut'));
+});
+run('laneWelcome(true)');
 test('both individual characters appear with readings, meanings and separate audio before the greeting',()=>{
   assert.equal(run('onboardingStep'),'lane-welcome');
   assert(overlay().includes('Learn to read Chinese')&&overlay().includes('See my map'));
@@ -111,7 +166,7 @@ for (const script of ['simplified','traditional']) {
   test(script+' browser runtime mock logged no errors',()=>assert.deepEqual(a.errors,[]));
 }
 const classApp=boot(), c=classApp.run;
-c("laneWelcomeNext(laneToken);laneWelcomeNext(laneToken);trailSetupPick('intent','class',trailViewToken);trailSetupNext(trailViewToken);trailSetupPick('course','chinese-2',trailViewToken);trailSetupPick('lesson','c2-13',trailViewToken);trailSetupNext(trailViewToken);trailSetupNext(trailViewToken)");
+c("laneWelcome(true);laneWelcomeNext(laneToken);laneWelcomeNext(laneToken);trailSetupPick('intent','class',trailViewToken);trailSetupNext(trailViewToken);trailSetupPick('course','chinese-2',trailViewToken);trailSetupPick('lesson','c2-13',trailViewToken);trailSetupNext(trailViewToken);trailSetupNext(trailViewToken)");
 test('class learners start their actual chapter and can pause a character trail',()=>assert(c("currentView==='trail'&&trailRun().lesson==='c2-13'&&selectedCourseId==='chinese-2'")));
 c("while(!trailRun().done){const r=trailRun(),s=trailStep(),args=[r.id,r.pos,trailViewToken];if(s.kind==='choose'&&!r.feedback)trailChoose(s.ch,...args);else if(s.kind==='recall'&&!r.revealed)trailReveal(...args);else if(s.kind==='recall'&&!r.feedback)trailRate('good',...args);else trailNext(...args)}");
 test('a full character trail finishes with scheduled character reviews',()=>assert(c('trailRun().done&&Object.values(state.cards).some(s=>s.due>Date.now())')));

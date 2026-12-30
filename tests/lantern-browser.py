@@ -374,6 +374,38 @@ def check_songs(page, engine, artifacts, label):
 
 
 
+def check_first_choices(page, artifacts, label):
+    fits = '''()=>{
+      const box=document.querySelector('.wl-body'),buttons=[...document.querySelectorAll('.wl button')]
+      return document.documentElement.scrollWidth<=innerWidth+1 && box.scrollWidth<=box.clientWidth+1
+        && box.scrollHeight<=box.clientHeight+1
+        && buttons.every(b=>{const r=b.getBoundingClientRect();return r.height>=43.99&&r.width>=43.99&&r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1})
+    }'''
+    expect(page.locator('.wl-pal')).to_have_count(3)
+    page.wait_for_function(fits)
+    page.screenshot(path=artifacts/f'{label}-first-companion.png')
+    page.locator('.wl-pal').filter(has_text='River turtle').click()
+    assert page.evaluate("laneWelcomeDraft.pal==='turtle' && !state.companion.starter")
+    page.locator('.wl-pal').filter(has_text='Jade dragon').click()
+    page.get_by_role('button', name='Continue', exact=True).click()
+    expect(page.locator('.wl-choice')).to_have_count(2)
+    page.wait_for_function(fits)
+    page.screenshot(path=artifacts/f'{label}-first-characters.png')
+    page.locator('.wl-choice').filter(has_text='Simplified').click()
+    expect(page.locator('.wl-choice')).to_have_count(3)
+    page.wait_for_function(fits)
+    page.screenshot(path=artifacts/f'{label}-first-level.png')
+    page.locator('.wl-choice').filter(has_text='taking a class').click()
+    expect(page.locator('#jy-lesson')).to_be_visible()
+    page.wait_for_function(fits)
+    page.get_by_role('button', name='Previous step').click()
+    page.locator('.wl-choice').filter(has_text='new to Chinese').click()
+    expect(page.locator('.ln-exercise h1')).to_have_text('Meet three characters.')
+    assert page.evaluate("state.companion.enabled && state.companion.starter==='dragon' && state.profile.setupDone")
+    page.get_by_role('button', name='Pause lesson and go Home').click()
+    page.evaluate('laneData().lessons={}; save()')
+
+
 def check_reading_placement(page, artifacts, label):
     page.get_by_role('button', name='I know the sounds').click()
     page.locator('.jy-setup-actions .primary').click()
@@ -426,6 +458,10 @@ def run(engine, url, artifacts):
             try:
                 page.wait_for_function("window.appBoot && appBoot.status()==='ready'")
                 expect(page.get_by_role('dialog')).to_be_visible()
+                expect(page.get_by_role('heading', name='Choose your companion')).to_be_visible()
+                check_first_choices(page, artifacts, label)
+                # The greeting and the full setup stay available from Replay welcome.
+                page.evaluate('laneWelcome(true)')
                 expect(page.get_by_role('heading', name='Learn to read Chinese')).to_be_visible()
                 expect(page.locator('.ln-intro .ln-word-card rt')).to_have_text(['nǐ','hǎo'])
                 expect(page.get_by_role('button',name='Hear 好',exact=True)).to_be_visible()
@@ -663,14 +699,19 @@ def run(engine, url, artifacts):
                     quick=browser.new_page(viewport={'width':320,'height':568})
                     try:
                         quick.goto(url)
-                        quick.locator('#intro-traditional').click()
-                        quick.get_by_role('button',name='Build a greeting').click()
-                        quick.get_by_role('dialog').get_by_role('button',name='Start level 1',exact=True).click()
+                        quick.locator('.wl-pal').filter(has_text='Phoenix').click()
+                        quick.get_by_role('button',name='Continue',exact=True).click()
+                        quick.locator('.wl-choice').filter(has_text='Traditional').click()
+                        quick.locator('.wl-choice').filter(has_text='new to Chinese').click()
                         expect(quick.locator('.ln-exercise h1')).to_have_text('Meet three characters.')
-                        assert quick.evaluate("state.settings.script==='traditional' && state.profile.setupDone")
+                        assert quick.evaluate("state.settings.script==='traditional' && state.profile.setupDone && state.companion.enabled && state.companion.starter==='phoenix'")
                         quick.close()
                         quick=browser.new_page(viewport={'width':320,'height':568})
                         quick.goto(url)
+                        quick.get_by_role('button',name='Skip',exact=True).click()
+                        assert quick.evaluate("state.companion.enabled && state.companion.starter==='dragon'")
+                        quick.evaluate('laneWelcome(true)')
+                        quick.get_by_role('button',name='Build a greeting').click()
                         quick.get_by_role('button',name='Choose a starting point').click()
                         quick.locator('.jy-setup-actions .primary').click()
                         quick.get_by_role('button',name='Choose name & companion').click()
@@ -678,7 +719,7 @@ def run(engine, url, artifacts):
                         quick.get_by_role('button',name='Study without a companion').click()
                         quick.get_by_role('button',name='Start with characters').click()
                         expect(quick.locator('.ln-exercise h1')).to_have_text('Meet three characters.')
-                        assert quick.evaluate("selectedCourseId==='chinese-1'&&state.profile.setupDone&&!state.companion.starter")
+                        assert quick.evaluate("selectedCourseId==='chinese-1'&&state.profile.setupDone&&!state.companion.enabled")
                     finally:
                         quick.close()
                 page.evaluate("navigate('home')")

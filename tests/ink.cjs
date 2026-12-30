@@ -279,7 +279,7 @@ run('resetProgress()');
 assert.equal(run('rxDesk().ink?.music?.words.length||0'),0);
 // Both reading forms share one recording and one set of word boundaries.
 const fast=boot(),f=fast.run;
-f("laneWelcomeScript('traditional',laneToken);laneWelcomeNext(laneToken);laneWelcomeBegin(laneToken)");
+f("laneWelcomeStep(1,laneToken);laneWelcomeForms('traditional',laneToken);laneWelcomeBegin(laneToken)");
 assert(f("currentView==='lane'&&laneSceneId==='gate'&&state.profile.setupDone&&state.settings.script==='traditional'"));
 f("laneLessonNext(laneToken);navigate('home')");
 assert.equal(f('rxNextAction().button'),'Resume lesson');
