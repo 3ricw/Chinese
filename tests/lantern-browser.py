@@ -535,7 +535,7 @@ def run(engine, url, artifacts):
                 expect(page.locator('#level-choice h2')).to_have_text('Ask the price')
                 page.locator('.map-return').click()
                 expect(page.locator('#level-choice h2')).to_have_text('Order a drink')
-                page.locator('.map-header button').click()
+                page.locator('.map-header button:not(.map-turn)').click()
                 expect(page.locator('.world-list button')).to_have_count(22)
                 page.locator('.world-list button').nth(1).click()
                 expect(page.locator('#level-choice h2')).to_have_text('A Friend at the Night Market')
@@ -595,8 +595,14 @@ def run(engine, url, artifacts):
                             assert page.locator(sel).evaluate('e=>e.scrollHeight>e.clientHeight && e.clientHeight>=100'),dest
                 assert page.evaluate("state.profile.name==='Eric' && selectedCourseId==='chinese-2'")
                 if width==320:
-                    duration=page.locator('.ln-lights i').first.evaluate("el=>getComputedStyle(el).animationDuration")
-                    assert duration=='0s', duration
+                    # Reduced motion keeps every decoration still, including the drawn map.
+                    page.wait_for_timeout(400)
+                    moving=page.evaluate("document.getAnimations().filter(a=>a.playState==='running'&&a.effect.getComputedTiming().activeDuration>1).length")
+                    assert moving==0, moving
+                    frame="document.querySelector('.px-land').toDataURL()"
+                    still=page.evaluate(frame)
+                    page.wait_for_timeout(400)
+                    assert page.evaluate(frame)==still, 'map moved with reduced motion'
                 page.evaluate("switchCourse('chinese-1','learn')")
                 page.locator('.course-continue').get_by_role('button',name='Guided cards',exact=True).click()
                 expect(page.locator('.jy-question-card')).to_be_visible()

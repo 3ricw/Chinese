@@ -181,7 +181,18 @@ assert(!app.html().includes('2. Add lyrics'));
 assert.equal(run("SongRoom.local('qīng tiān')[0].i"),0);
 assert.equal(run("SongRoom.local('周杰伦 晴天')[0].i"),0);
 assert.equal(run("SongRoom.local('周杰倫')[0].score"),3);
-assert.equal(run("SongRoom.local('Jay Chou').length"),26);
+assert.equal(run("SongRoom.local('Jay Chou').length"),62);
+// Every built-in recording needs a unique, valid video, and both scripts must find it.
+const shelf=JSON.parse(run("(()=>{SongRoom.home();return JSON.stringify([...document.getElementById('view').innerHTML.matchAll(/SongRoom\\.pick\\((\\d+)\\)/g)].map(m=>+m[1]))})()"));
+assert.equal(new Set(shelf).size,327);
+for(const q of ['后来','後來','hòulái','Later'])assert(run("SongRoom.local("+JSON.stringify(q)+").some(x=>x.score>=4)"),q);
+// Song links: YouTube Music and Spotify tracks only, never look-alike hosts.
+const spId='11dFghVXANMlKmJXsNCbNl';
+for(const url of ['spotify:track:'+spId,'https://open.spotify.com/track/'+spId+'?si=x','open.spotify.com/intl-de/track/'+spId])assert.equal(run("SongRoom.playerLink("+JSON.stringify(url)+")"),'sp:'+spId);
+for(const url of ['https://open.spotify.com.example.org/track/'+spId,'https://open.spotify.com/album/'+spId,'https://user@open.spotify.com/track/'+spId,'javascript:alert(1)'])assert.equal(run("SongRoom.playerLink("+JSON.stringify(url)+")"),'');
+const linkSave=JSON.parse(run("JSON.stringify(SongRoom.validate({links:{a:'sp:"+spId+"',b:'abcdefghijk',c:'sp:bad',d:'<x>',e:3},stars:{a:3,b:9,c:'2'}}))"));
+assert.deepEqual(linkSave.links,{a:'sp:'+spId,b:'abcdefghijk'});assert.deepEqual(linkSave.stars,{a:3});
+assert(!('links' in JSON.parse(run("JSON.stringify(SongRoom.validate({}))"))),'old saves keep their shape');
 assert.equal(run("SongRoom.recording({trackName:'晴天',artistName:'Jay Chou'}).ids[0]"),'SJKoWAd5ySo');
 assert(!run("SongRoom.recording({trackName:'晴天 (Live)',artistName:'Jay Chou'})"));
 assert(!run("SongRoom.recording({trackName:'晴天',artistName:'Someone else'})"));

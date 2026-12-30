@@ -42,7 +42,7 @@ Choose **Choose a starting point → I know the sounds → Continue → Check my
 
 ## In-app playback and lyric flashcards · December 2026
 
-1. On **My map**, open **Lyric Room**. Choose a song under **Play here**, or expand **Browse all 85 recordings** and pick an artist. For Eric Chou’s 永不失聯的愛, choose **Demo** for the [original concept recording](https://www.youtube.com/watch?v=VVMvzBcSgrc) or **Unbreakable Love** for the [studio recording](https://www.youtube.com/watch?v=ewU4mcWplxQ).
+1. On **My map**, open **Lyric Room**. Choose a song under **Play here**, or expand **Browse all 327 recordings** and pick an artist. For Eric Chou’s 永不失聯的愛, choose **Demo** for the [original concept recording](https://www.youtube.com/watch?v=VVMvzBcSgrc) or **Unbreakable Love** for the [studio recording](https://www.youtube.com/watch?v=ewU4mcWplxQ).
 2. Tap play on the video. The player opens while lyrics load. A missing lyric match leaves the recording available with a retry button. Previously saved automatic timer results with an identified title and artist can open in the player using the same saved lyrics and timing.
 3. Tap **Flashcards** in a song. Try reading the characters before checking your answer. Use **Hear word** for a sound cue. **Show answer** reveals pronunciation, meaning and the line. With a timed YouTube track or audio file you can replay the line. Leaving the cards restores your place.
 4. A rating saves the word on this device. **Again** brings it back once this round, then in ten minutes. **Got it** spaces successful reviews at 1, 3, 7, 14, 30 and 60 days. Practicing early cannot push a due date further out. A round has up to five words. Due saved words come first, followed by useful phrases in the song.
@@ -77,8 +77,10 @@ On **My map**, choose **Lyric Room**. Use **Search**, **My songs** or **Playlist
 Choose **Lyric Room** on **My map** or in the reading library. Type a title or artist and press **Search**. Tap a result to open the lyrics immediately. **Timed** means the lines have timestamps. **Text** means you can read and tap words at your own pace. Back returns to your results.
 
 - The suggested songs below the search box are shortcuts. For example, try **晴天** or type **qing tian**. A shortcut opens the player while searching for lyrics. The local suggestions recognize simplified and traditional characters, pinyin and selected English names.
-- The app matches 85 recordings by title and artist to specific YouTube recordings. Press play in the embedded player. Where available, a second recording is tried if the first embed fails. Some videos restrict playback. A music video can start later than the studio track.
-- For **Find player** results, Lyric Room checks Apple Music for a match. Use the lyric timer if needed. External searches for YouTube, Spotify or Apple Music are under **Adjust timing**.
+- The app matches 327 recordings by title and artist to specific YouTube recordings. Press play in the embedded player. Where available, a second recording is tried if the first embed fails. Some videos restrict playback. A music video can start later than the studio track.
+- For a song without a built-in video, choose where to play it: open YouTube Music, YouTube or Spotify, copy the song’s link and paste it. The song plays here with its lyrics, and the link is remembered in this browser and in backups. Pasting a song link into the search box looks up its title with that service, then finds the lyrics. Spotify may play only a preview unless you are logged in to Spotify in the same browser. Lyrics can’t follow a preview.
+- **Catch the word** plays a line with one word hidden. Pick what you heard. Six words, three hearts and up to three stars per song. Stars and links are saved as optional `stars` and `links` entries under `readingDesk.ink.music`. The game never changes lesson progress.
+- **You can read N%** counts the characters in a song that you have already learned in the course.
 - **Try 窗外** opens a 50-second original instrumental with eight timed Mandarin lines and optional English translations. Press play in the audio controls. The first line starts five seconds in.
 - Expand **Use a specific video, file or your own lyrics** only if needed. Choose a YouTube link or a local recording, enter the song name and select **Find lyrics for this song**. Picking a result uses your chosen player. Alternatively import UTF-8 TXT or LRC, or paste text you have permission to use. A saved local recording needs to be reselected when reopening it. Audio stays on the device.
 - Suggestions are generated locally as you type. Searching or tapping a suggestion sends title or artist queries to [LRCLIB](https://lrclib.net/docs). For a recognized title the app can try alternate spellings. Opening a matched video loads the [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference). Availability and timing depend on the provider and recording.
@@ -87,6 +89,14 @@ Choose **Lyric Room** on **My map** or in the reading library. Type a title or a
 - **Save song** keeps up to 60 songs and **Playlists** keeps up to 30 lists in this browser, including lyrics, timing, title and YouTube ID when applicable. The limit is 400 lines, 260 characters per line and 16,000 characters per song including timestamps. Up to 300 lyric words, saved songs and the pinyin setting are included in progress backups under `readingDesk.ink.music`. Backups can contain personal text and song titles.
 
 Word matching prefers the longest known phrase from course, story and additional music vocabulary. Individual character readings and glosses draw on an adapted subset of [Unicode Unihan 15.1](assets/music-characters-d432bb55abc5.json) with its license and notice included. Segmentation and pronunciation can be ambiguous. English translations for whole lines are supplied only for 窗外. No commercial song lyrics or recordings are bundled.
+
+## Pixel world map · December 2026
+
+My map draws each of the 22 worlds as a pixel-art scene: its own ground, trees, water, weather and shops. Each level is a shop with its character on the sign: gold is next, red is cleared, cream is still to do. Tap a shop and the traveller walks there. The arrows move between worlds and **Map** opens the whole island. Dark mode turns every world to night. All art is drawn in code by `pixel-map.js`, with no image files. The buttons, levels and saves are the same as before. With animations off or reduced motion, the scene stays still.
+
+## Game feel · December 2026
+
+Levels open with a practice-square transition. Correct answers burst and build a combo, a newly read character is “caught”, and finished rounds rain characters. **My characters** on My map lists every course character and the ones you have read without help. Effects only watch results: they never change answers, progress or saves. They stop when animations are off in Settings or the device asks for reduced motion.
 
 ## Daily Five and responsive reading · December 2026
 
